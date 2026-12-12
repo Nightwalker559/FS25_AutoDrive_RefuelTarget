@@ -64,3 +64,5 @@ In den AutoDrive-Einstellungen:
 - Nur Einzelspieler. Die Wahl wird pro Spielstand in `modSettings/FS25_AutoDrive_RefuelTarget/` gespeichert. Der Mod kann jederzeit entfernt werden.
 
 Status: Alpha, gebaut gegen AutoDrive 3.0.1.4.
+
+License: MIT License with AI Restriction, see [LICENSE.md](LICENSE.md) / Lizenz: MIT-Lizenz mit KI-Einschränkung, siehe [LICENSE.md](LICENSE.md).

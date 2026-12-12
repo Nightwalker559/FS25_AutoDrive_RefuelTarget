@@ -192,6 +192,10 @@ local function buildPage(names)
         local row = Element.new(boxLayout)
         local option = Element.new(row)
         option.name, option.isOption = name, true
+        -- like the game's option: the tooltip first, then the texts of the arrows/value
+        local tooltip = Element.new(option)
+        tooltip.name = "ignore"
+        tooltip.text = "template tooltip"
         Element.new(option)
         Element.new(row)
         page.settingElements[name] = option
@@ -209,7 +213,21 @@ local AutoDrive = {
     },
 }
 local ADSettingsPage = { loadGUISettings = function(self) self.loaded = (self.loaded or 0) + 1 end }
-local ADSettings = { onClickOK = function(self) self.applied = true end }
+-- like AutoDrive: apply the picked values, then reload every page (which refills our lists from the stored choice)
+local openPages = {}
+local ADSettings = { onClickOK = function(self)
+    self.applied = true
+    for name, setting in pairs(AutoDrive.settings) do
+        if setting.new ~= nil and setting.new ~= setting.current then setting.current = setting.new end
+    end
+    for _, page in ipairs(openPages) do
+        FS25_AutoDrive.ADSettingsPage.loadGUISettings(page)
+        for name in pairs(page.settingElements) do
+            local setting = AutoDrive.settings[name]
+            if setting ~= nil then setting.new = setting.current end
+        end
+    end
+end }
 
 FS25_AutoDrive = { AutoDrive = AutoDrive, ADTriggerManager = ADTriggerManager, ADGraphManager = ADGraphManager, ADSettingsPage = ADSettingsPage, ADSettings = ADSettings }
 
@@ -345,6 +363,7 @@ check("stripes alternate", rows[5].color[1] ~= rows[4].color[1], true)
 check("fuel row title", rows[3].elements[2].text, "rt_title")
 check("AdBlue row title", rows[4].elements[2].text, "rt_titleDef")
 check("AdBlue row tooltip", vehiclePage.settingElements.refuelTargetVehicleDef.elements[1].text, "rt_tooltipDef")
+check("tooltip is the only text changed", vehiclePage.settingElements.refuelTargetVehicleDef.elements[2].text, nil)
 check("vehicle fuel list", joined(vehiclePage.settingElements.refuelTargetVehicle.texts), "rt_useDefault|rt_nearest|Kombi|Tanklager Hof 1|Tankstelle A")
 check("vehicle AdBlue list", joined(vehiclePage.settingElements.refuelTargetVehicleDef.texts), "rt_useDefault|rt_nearestDef|AdBlue Station|Kombi")
 check("vehicle fuel row shows the saved choice", AutoDrive.settings.refuelTargetVehicle.current, 4)
@@ -360,16 +379,18 @@ ADSettingsPage.loadGUISettings(vehiclePage)
 check("second open adds no second row", #vehiclePage.boxLayout.elements, 6)
 
 -- user changes rows and presses Apply
-AutoDrive.settings.refuelTargetVehicle.current = 1
-AutoDrive.settings.refuelTargetVehicleDef.current = 3
-AutoDrive.settings.refuelTargetDefault.current = 3
-AutoDrive.settings.refuelTargetDefaultDef.current = 2
+openPages = { vehiclePage, defaultPage }
+AutoDrive.settings.refuelTargetVehicle.new = 1
+AutoDrive.settings.refuelTargetVehicleDef.new = 3
+AutoDrive.settings.refuelTargetDefault.new = 3
+AutoDrive.settings.refuelTargetDefaultDef.new = 2
 ADSettings.onClickOK({})
 check("apply: vehicle fuel back to default", RefuelTarget.getVehicleChoice(vehicleA, FUEL), nil)
 check("apply: vehicle AdBlue", RefuelTarget.getVehicleChoice(vehicleA, DEFGROUP), "AdBlue Station")
 check("apply: default fuel", RefuelTarget.getDefaultChoice(FUEL), "Kombi")
 check("apply: default AdBlue", RefuelTarget.getDefaultChoice(DEFGROUP), "AdBlue Station")
-AutoDrive.settings.refuelTargetVehicle.current = 2
+check("apply: list still shows the pick after the reload", AutoDrive.settings.refuelTargetVehicleDef.current, 3)
+AutoDrive.settings.refuelTargetVehicle.new = 2
 ADSettings.onClickOK({})
 check("apply: vehicle nearest", RefuelTarget.getVehicleChoice(vehicleA, FUEL), RefuelTarget.NEAREST)
 RefuelTarget.setDefaultChoice(FUEL, nil)

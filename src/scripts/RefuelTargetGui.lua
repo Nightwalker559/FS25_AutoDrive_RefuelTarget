@@ -129,8 +129,9 @@ local function addRow(page, settingName, titleKey, tooltipKey, afterElementName)
             title = child
         end
     end
+    -- the tooltip is the first child of the option (AutoDrive names it "ignore"); the other texts are the arrows' and the value's
     for _, child in ipairs(option.elements) do
-        if child.setText ~= nil then
+        if child.setText ~= nil and (tooltip == nil or child.name == "ignore") then
             tooltip = child
         end
     end
@@ -172,23 +173,26 @@ local function addRows(page)
     end
 end
 
--- called after AutoDrive applied the changed settings of the screen
-function RefuelTargetGui.onApplied()
+-- Stores what the user picked since the pages were loaded. Must run before AutoDrive applies its settings:
+-- applying makes AutoDrive reload all pages, and that refills the lists from the stored choice.
+function RefuelTargetGui.storePicked()
     for _, kind in ipairs(getKinds()) do
         local vehicleSetting = AD.AutoDrive.settings[kind.vehicle]
         local shownIndex = shown.vehicleIndex[kind.group]
-        if shown.vehicle ~= nil and shownIndex ~= nil and vehicleSetting.current ~= shownIndex then
-            local target = vehicleSetting.targets[vehicleSetting.current]
+        local picked = vehicleSetting.new
+        if shown.vehicle ~= nil and shownIndex ~= nil and picked ~= nil and picked ~= shownIndex then
+            local target = vehicleSetting.targets[picked]
             RefuelTarget.setVehicleChoice(shown.vehicle, kind.group, target ~= USE_DEFAULT and target or nil)
+            shown.vehicleIndex[kind.group] = picked
         end
-        shown.vehicleIndex[kind.group] = vehicleSetting.current
 
         local defaultSetting = AD.AutoDrive.settings[kind.default]
         shownIndex = shown.defaultIndex[kind.group]
-        if shownIndex ~= nil and defaultSetting.current ~= shownIndex then
-            RefuelTarget.setDefaultChoice(kind.group, defaultSetting.targets[defaultSetting.current])
+        picked = defaultSetting.new
+        if shownIndex ~= nil and picked ~= nil and picked ~= shownIndex then
+            RefuelTarget.setDefaultChoice(kind.group, defaultSetting.targets[picked])
+            shown.defaultIndex[kind.group] = picked
         end
-        shown.defaultIndex[kind.group] = defaultSetting.current
     end
 end
 
@@ -228,8 +232,11 @@ function RefuelTargetGui.install()
     local settingsClass = AD.ADSettings
     local onClickOK = settingsClass.onClickOK
     settingsClass.onClickOK = function(self, ...)
+        local ok, message = pcall(RefuelTargetGui.storePicked)
+        if not ok then
+            Logging.warning("[%s] storing the choice failed: %s", g_currentModName, tostring(message))
+        end
         onClickOK(self, ...)
-        RefuelTargetGui.onApplied()
     end
 end
 

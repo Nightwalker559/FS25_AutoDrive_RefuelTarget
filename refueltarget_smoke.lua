@@ -58,6 +58,7 @@ local stationA, tank, refinery, farmDiesel, defStation, defProduction, combo =
 -- not refuel stations: tank of another farm, shop for all liquids, selling point of a train
 local foreignTank, liquidShop, trainPoint = station("foreignTank"), station("liquidShop"), station("trainPoint")
 local WATER = 9
+local methaneStation = station("methane")
 
 local function trigger(source, x, stock, ...)
     local offered = {}
@@ -76,6 +77,7 @@ local triggerList = {
     trigger(liquidShop, -90, 1000, DIESEL, WATER),
     trigger(trainPoint, -120, 1000, DIESEL),
     trigger(nil, -30, 1000, DIESEL),
+    trigger(methaneStation, 1000, 1000, METHANE),
 }
 
 -- marker name -> x position; the id is the index
@@ -83,7 +85,7 @@ local markerList = {
     { name = "Tankstelle A", x = 105 }, { name = "Tanklager Hof 1", x = 505 }, { name = "Raffinerie", x = 12 },
     { name = "Hofproduktion Diesel", x = 22 }, { name = "AdBlue Station", x = 305 }, { name = "AdBlue Produktion", x = 32 },
     { name = "Kombi", x = 805 }, { name = "Feld 1", x = 900 },
-    { name = "Fremdtank", x = -58 }, { name = "Fluessigkeitsladen", x = -88 }, { name = "Zugverladung", x = -118 }, { name = "Zugumlader", x = -28 },
+    { name = "Fremdtank", x = -58 }, { name = "Fluessigkeitsladen", x = -88 }, { name = "Zugverladung", x = -118 }, { name = "Zugumlader", x = -28 }, { name = "Gastankstelle", x = 1005 },
 }
 local markers, wayPoints = {}, {}
 for id, entry in ipairs(markerList) do
@@ -97,7 +99,7 @@ for _, loadingStation in ipairs({ refinery, farmDiesel, defProduction }) do
     table.insert(placeables, { spec_productionPoint = { productionPoint = { loadingStation = loadingStation } }, getOwnerFarmId = function() return MY_FARM end })
 end
 -- gas stations are open to everyone, tanks only for their owner
-for _, loadingStation in ipairs({ stationA, defStation, combo, liquidShop }) do
+for _, loadingStation in ipairs({ stationA, defStation, combo, liquidShop, methaneStation }) do
     table.insert(placeables, { spec_buyingStation = { buyingStation = loadingStation }, getOwnerFarmId = function() return 0 end })
 end
 table.insert(placeables, { spec_silo = { loadingStation = tank }, getOwnerFarmId = function() return 1 end })
@@ -105,16 +107,20 @@ table.insert(placeables, { spec_silo = { loadingStation = foreignTank }, getOwne
 table.insert(placeables, { spec_sellingStation = { sellingStation = trainPoint }, getOwnerFarmId = function() return 0 end })
 
 -- required: fill types the vehicle needs right now
-local function newVehicle(id, x, required)
-    return { uniqueId = id, x = x, required = required, getOwnerFarmId = function() return MY_FARM end, spec_motorized = { consumersByFillTypeName = { DIESEL = { fillType = DIESEL }, DEF = { fillType = DEF } } } }
+local function newVehicle(id, x, required, consumers)
+    consumers = consumers or { DIESEL = { fillType = DIESEL }, DEF = { fillType = DEF } }
+    return { uniqueId = id, x = x, required = required, getOwnerFarmId = function() return MY_FARM end, spec_motorized = { consumersByFillTypeName = consumers } }
 end
 local vehicleA, vehicleB = newVehicle("a", 0, { DIESEL }), newVehicle("b", 0, { DIESEL })
+-- a methane vehicle without AdBlue tank, a diesel vehicle without AdBlue tank
+local gasVehicle = newVehicle("g", 0, { METHANE }, { METHANE = { fillType = METHANE } })
+local dieselOnly = newVehicle("d", 0, { DIESEL }, { DIESEL = { fillType = DIESEL } })
 
 g_currentMission = {
     getFarmId = function() return MY_FARM end,
     missionInfo = { savegameIndex = 1 },
     placeableSystem = { placeables = placeables },
-    vehicleSystem = { vehicles = { vehicleA, vehicleB } },
+    vehicleSystem = { vehicles = { vehicleA, vehicleB, gasVehicle, dieselOnly } },
 }
 
 -- ---------------------------------------------------------------- AutoDrive stand-ins
@@ -173,6 +179,7 @@ function Element:clone(parent)
     end
     return copy
 end
+function Element:setVisible(flag) self.visible = flag end
 function Element:storeTexts(texts) self.texts = texts end
 function Element:setText(text) self.text = text end
 function Element:setImageColor(_, ...) self.color = { ... } end
@@ -303,7 +310,14 @@ RefuelTarget.setDefaultChoice(FUEL, nil)
 RefuelTarget.setDefaultChoice(DEFGROUP, nil)
 
 -- ---------------------------------------------------------------- station lists
-check("fuel markers", joined(RefuelTarget.getFuelMarkers(FUEL, MY_FARM)), "Kombi|Tanklager Hof 1|Tankstelle A")
+check("fuel markers", joined(RefuelTarget.getFuelMarkers(FUEL, MY_FARM)), "Gastankstelle|Kombi|Tanklager Hof 1|Tankstelle A")
+check("fuel markers of a diesel vehicle", joined(RefuelTarget.getFuelMarkers(FUEL, MY_FARM, vehicleA)), "Kombi|Tanklager Hof 1|Tankstelle A")
+check("fuel markers of a methane vehicle", joined(RefuelTarget.getFuelMarkers(FUEL, MY_FARM, gasVehicle)), "Gastankstelle")
+check("AdBlue markers of a vehicle with AdBlue tank", joined(RefuelTarget.getFuelMarkers(DEFGROUP, MY_FARM, vehicleA)), "AdBlue Station|Kombi")
+check("AdBlue markers of a vehicle without AdBlue tank", joined(RefuelTarget.getFuelMarkers(DEFGROUP, MY_FARM, dieselOnly)), "")
+check("diesel vehicle can take AdBlue", RefuelTarget.canRefuel(vehicleA, DEFGROUP), true)
+check("diesel vehicle without tank cannot", RefuelTarget.canRefuel(dieselOnly, DEFGROUP), false)
+check("methane vehicle has no diesel", RefuelTarget.canRefuel(gasVehicle, FUEL), true)
 check("AdBlue markers", joined(RefuelTarget.getFuelMarkers(DEFGROUP, MY_FARM)), "AdBlue Station|Kombi")
 
 -- ---------------------------------------------------------------- settings screen
@@ -335,8 +349,8 @@ check("vehicle fuel list", joined(vehiclePage.settingElements.refuelTargetVehicl
 check("vehicle AdBlue list", joined(vehiclePage.settingElements.refuelTargetVehicleDef.texts), "rt_useDefault|rt_nearestDef|AdBlue Station|Kombi")
 check("vehicle fuel row shows the saved choice", AutoDrive.settings.refuelTargetVehicle.current, 4)
 check("vehicle AdBlue row shows use default", AutoDrive.settings.refuelTargetVehicleDef.current, 1)
-check("default fuel list", joined(defaultPage.settingElements.refuelTargetDefault.texts), "rt_nearest|Kombi|Tanklager Hof 1|Tankstelle A")
-check("default fuel row", AutoDrive.settings.refuelTargetDefault.current, 4)
+check("default fuel list", joined(defaultPage.settingElements.refuelTargetDefault.texts), "rt_nearest|Gastankstelle|Kombi|Tanklager Hof 1|Tankstelle A")
+check("default fuel row", AutoDrive.settings.refuelTargetDefault.current, 5)
 check("default AdBlue row", AutoDrive.settings.refuelTargetDefaultDef.current, 3)
 check("default page rows appended in order", defaultPage.boxLayout.elements[4].elements[1], defaultPage.settingElements.refuelTargetDefault)
 check("default page AdBlue row last", defaultPage.boxLayout.elements[5].elements[1], defaultPage.settingElements.refuelTargetDefaultDef)
@@ -348,7 +362,7 @@ check("second open adds no second row", #vehiclePage.boxLayout.elements, 6)
 -- user changes rows and presses Apply
 AutoDrive.settings.refuelTargetVehicle.current = 1
 AutoDrive.settings.refuelTargetVehicleDef.current = 3
-AutoDrive.settings.refuelTargetDefault.current = 2
+AutoDrive.settings.refuelTargetDefault.current = 3
 AutoDrive.settings.refuelTargetDefaultDef.current = 2
 ADSettings.onClickOK({})
 check("apply: vehicle fuel back to default", RefuelTarget.getVehicleChoice(vehicleA, FUEL), nil)
@@ -374,6 +388,19 @@ check("no vehicle: use default shown", AutoDrive.settings.refuelTargetVehicle.cu
 ADSettings.onClickOK({})
 check("no vehicle: nothing stored", RefuelTarget.getVehicleChoice(vehicleA, FUEL), "Alt")
 controlled = vehicleA
+
+-- a vehicle without AdBlue tank gets no AdBlue row, a methane vehicle only sees the gas station
+controlled = dieselOnly
+ADSettingsPage.loadGUISettings(vehiclePage)
+check("no AdBlue tank: AdBlue row hidden", vehiclePage.settingElements.refuelTargetVehicleDef.parent.visible, false)
+check("no AdBlue tank: fuel row shown", vehiclePage.settingElements.refuelTargetVehicle.parent.visible, true)
+controlled = gasVehicle
+ADSettingsPage.loadGUISettings(vehiclePage)
+check("methane vehicle list", joined(vehiclePage.settingElements.refuelTargetVehicle.texts), "rt_useDefault|rt_nearest|Gastankstelle")
+check("methane vehicle: AdBlue row hidden", vehiclePage.settingElements.refuelTargetVehicleDef.parent.visible, false)
+controlled = vehicleA
+ADSettingsPage.loadGUISettings(vehiclePage)
+check("AdBlue row shown again", vehiclePage.settingElements.refuelTargetVehicleDef.parent.visible, true)
 
 -- without the DEF mod pack there are no AdBlue rows
 g_modIsLoaded.FS25_DefModPack = nil

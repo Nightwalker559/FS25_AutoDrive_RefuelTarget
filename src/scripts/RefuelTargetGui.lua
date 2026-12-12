@@ -24,7 +24,7 @@ local KINDS = {
 }
 
 -- what the pages showed when they were loaded, to find out what "Apply" changed
-local shown = { vehicle = nil, vehicleIndex = {}, defaultIndex = {} }
+local shown = { vehicle = nil, vehicleIndex = {}, defaultIndex = {}, usable = {} }
 
 local function getKinds()
     local kinds = {}
@@ -73,16 +73,17 @@ local function updateLists()
     shown.vehicle = vehicle
     local farmId = vehicle ~= nil and vehicle:getOwnerFarmId() or g_currentMission:getFarmId()
     for _, kind in ipairs(getKinds()) do
-        local markers = RefuelTarget.getFuelMarkers(kind.group, farmId)
         local nearest = { target = RefuelTarget.NEAREST, text = kind.nearest }
 
         local defaultSetting = AD.AutoDrive.settings[kind.default]
-        fillSetting(defaultSetting, markers, { nearest })
+        fillSetting(defaultSetting, RefuelTarget.getFuelMarkers(kind.group, farmId), { nearest })
         defaultSetting.current = indexOfChoice(defaultSetting, RefuelTarget.getDefaultChoice(kind.group) or RefuelTarget.NEAREST)
         shown.defaultIndex[kind.group] = defaultSetting.current
 
+        -- the vehicle rows only list what this vehicle can take; a vehicle without that fuel gets no row
+        shown.usable[kind.group] = vehicle == nil or RefuelTarget.canRefuel(vehicle, kind.group)
         local vehicleSetting = AD.AutoDrive.settings[kind.vehicle]
-        fillSetting(vehicleSetting, markers, { { target = USE_DEFAULT, text = "rt_useDefault" }, nearest })
+        fillSetting(vehicleSetting, RefuelTarget.getFuelMarkers(kind.group, farmId, vehicle), { { target = USE_DEFAULT, text = "rt_useDefault" }, nearest })
         local choice = vehicle ~= nil and RefuelTarget.getVehicleChoice(vehicle, kind.group) or nil
         if choice == nil then
             choice = USE_DEFAULT
@@ -93,8 +94,10 @@ local function updateLists()
 end
 
 local function colorRows(boxLayout)
-    for index, row in ipairs(boxLayout.elements) do
-        if row.setImageColor ~= nil then
+    local index = 0
+    for _, row in ipairs(boxLayout.elements) do
+        if row.setImageColor ~= nil and row.visible ~= false then
+            index = index + 1
             row:setImageColor(nil, unpack(InGameMenuSettingsFrame.COLOR_ALTERNATING[index % 2 == 0]))
         end
     end
@@ -208,7 +211,13 @@ function RefuelTargetGui.install()
                         element:setTexts(AD.AutoDrive.settings[name].texts)
                     end
                 end
+                local vehicleElement = self.settingElements[kind.vehicle]
+                if vehicleElement ~= nil then
+                    vehicleElement.parent:setVisible(shown.usable[kind.group])
+                end
             end
+            colorRows(self.boxLayout)
+            self.boxLayout:invalidateLayout()
         end)
         if not ok then
             Logging.warning("[%s] settings rows failed: %s", g_currentModName, tostring(message))

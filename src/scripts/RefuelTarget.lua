@@ -129,8 +129,28 @@ local function getDefFillType()
     return g_fillTypeManager:getFillTypeIndexByName(RefuelTarget.DEF_NAME)
 end
 
--- fill types of one kind of fuel: AdBlue (DEF) on its own, or everything else AutoDrive refuels
-local function getFuelFillTypes(group)
+-- fill types a vehicle burns, as AutoDrive sees them (AdBlue = the game's DEF)
+local function getVehicleFuelFillTypes(vehicle, group)
+    local def = getDefFillType()
+    local fillTypes = {}
+    local spec = vehicle.spec_motorized
+    if spec ~= nil and spec.consumersByFillTypeName ~= nil then
+        for name, consumer in pairs(spec.consumersByFillTypeName) do
+            local isDef = consumer.fillType == def
+            if isDef == (group == RefuelTarget.GROUP_DEF) and not table.contains(AD.AutoDrive.nonFillableFillTypes, name) then
+                fillTypes[consumer.fillType] = true
+            end
+        end
+    end
+    return fillTypes
+end
+
+-- fill types of one kind of fuel: AdBlue (DEF) on its own, or everything else AutoDrive refuels.
+-- With a vehicle only what this vehicle can take, without one everything any vehicle of the savegame can take.
+local function getFuelFillTypes(group, vehicle)
+    if vehicle ~= nil then
+        return getVehicleFuelFillTypes(vehicle, group)
+    end
     local def = getDefFillType()
     local fillTypes = {}
     if group == RefuelTarget.GROUP_DEF then
@@ -145,17 +165,17 @@ local function getFuelFillTypes(group)
             fillTypes[index] = true
         end
     end
-    for _, vehicle in pairs(g_currentMission.vehicleSystem.vehicles) do
-        local spec = vehicle.spec_motorized
-        if spec ~= nil and spec.consumersByFillTypeName ~= nil then
-            for name, consumer in pairs(spec.consumersByFillTypeName) do
-                if consumer.fillType ~= def and not table.contains(AD.AutoDrive.nonFillableFillTypes, name) then
-                    fillTypes[consumer.fillType] = true
-                end
-            end
+    for _, other in pairs(g_currentMission.vehicleSystem.vehicles) do
+        for fillType in pairs(getVehicleFuelFillTypes(other, group)) do
+            fillTypes[fillType] = true
         end
     end
     return fillTypes
+end
+
+-- does the vehicle take this kind of fuel at all (an electric vehicle has no AdBlue tank, a diesel vehicle may have)
+function RefuelTarget.canRefuel(vehicle, group)
+    return next(getVehicleFuelFillTypes(vehicle, group)) ~= nil
 end
 
 -- kind of fuel the vehicle needs now: fuel first, AdBlue only when nothing else is needed (the next trip then)
@@ -227,10 +247,11 @@ local function offersFuel(trigger, fuelFillTypes)
     return false
 end
 
--- sorted names of all AutoDrive markers that lie at a refuel station of this kind of fuel, independent of the stock
-function RefuelTarget.getFuelMarkers(group, farmId)
+-- sorted names of all AutoDrive markers that lie at a refuel station of this kind of fuel, independent of the stock;
+-- with a vehicle only stations that give a fuel this vehicle takes
+function RefuelTarget.getFuelMarkers(group, farmId, vehicle)
     local stations = getRefuelStations(farmId)
-    local fuelFillTypes = getFuelFillTypes(group)
+    local fuelFillTypes = getFuelFillTypes(group, vehicle)
     local allFuelFillTypes = getAllFuelFillTypes()
     local positions = {}
     for _, trigger in pairs(AD.ADTriggerManager.getLoadTriggers()) do

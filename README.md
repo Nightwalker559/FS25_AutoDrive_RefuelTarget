@@ -11,6 +11,8 @@ When a vehicle needs fuel, AutoDrive always drives to the nearest fuel station (
 
 ### Usage
 
+![Vehicle settings with the two new rows](docs/settings.png)
+
 In the AutoDrive settings:
 
 - **Vehicle settings > Refuel destination**: for the selected vehicle, for diesel, electricity and methane. *Same as all vehicles*, *Nearest fuel station* or a specific station.

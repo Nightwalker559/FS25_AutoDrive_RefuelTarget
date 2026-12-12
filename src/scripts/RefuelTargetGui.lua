@@ -224,7 +224,7 @@ function RefuelTargetGui.install()
             self.boxLayout:invalidateLayout()
         end)
         if not ok then
-            Logging.warning("[%s] settings rows failed: %s", g_currentModName, tostring(message))
+            Logging.warning("[%s] settings rows failed: %s", RefuelTarget.MOD_NAME, tostring(message))
         end
         loadGUISettings(self)
     end
@@ -234,7 +234,7 @@ function RefuelTargetGui.install()
     settingsClass.onClickOK = function(self, ...)
         local ok, message = pcall(RefuelTargetGui.storePicked)
         if not ok then
-            Logging.warning("[%s] storing the choice failed: %s", g_currentModName, tostring(message))
+            Logging.warning("[%s] storing the choice failed: %s", RefuelTarget.MOD_NAME, tostring(message))
         end
         onClickOK(self, ...)
     end

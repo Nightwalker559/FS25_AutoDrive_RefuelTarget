@@ -5,6 +5,9 @@
 
 RefuelTarget = {}
 
+-- g_currentModName only exists while the mod loads, later it is nil
+RefuelTarget.MOD_NAME = g_currentModName
+
 -- stored choice: nil = not set (vehicle: use default), "" = nearest station, otherwise the AutoDrive marker name
 RefuelTarget.NEAREST = ""
 RefuelTarget.GROUP_FUEL = "fuel"
@@ -25,7 +28,7 @@ local state = nil
 local function getFilePath()
     local missionInfo = g_currentMission ~= nil and g_currentMission.missionInfo or nil
     local index = missionInfo ~= nil and missionInfo.savegameIndex or 0
-    return string.format("%smodSettings/%s/savegame%d.xml", getUserProfileAppPath(), g_currentModName, index)
+    return string.format("%smodSettings/%s/savegame%d.xml", getUserProfileAppPath(), RefuelTarget.MOD_NAME, index)
 end
 
 local function loadState()
@@ -62,7 +65,7 @@ end
 
 local function saveState()
     createFolder(getUserProfileAppPath() .. "modSettings/")
-    createFolder(getUserProfileAppPath() .. "modSettings/" .. g_currentModName .. "/")
+    createFolder(getUserProfileAppPath() .. "modSettings/" .. RefuelTarget.MOD_NAME .. "/")
     local xml = createXMLFile("refuelTarget", getFilePath(), "refuelTarget")
     for group, attribute in pairs(XML_ATTRIBUTE) do
         if state.default[group] ~= nil then
@@ -341,5 +344,5 @@ if AD ~= nil and AD.ADTriggerManager ~= nil and AD.ADGraphManager ~= nil and AD.
     RefuelTarget.install()
     addModEventListener(RefuelTarget)
 else
-    Logging.warning("[%s] AutoDrive not found, mod is inactive", g_currentModName)
+    Logging.warning("[%s] AutoDrive not found, mod is inactive", RefuelTarget.MOD_NAME)
 end

@@ -233,6 +233,8 @@ FS25_AutoDrive = { AutoDrive = AutoDrive, ADTriggerManager = ADTriggerManager, A
 
 dofile(base .. "RefuelTarget.lua")
 dofile(base .. "RefuelTargetGui.lua")
+-- in the game the name only exists while the mod loads
+g_currentModName = nil
 
 local FUEL, DEFGROUP = RefuelTarget.GROUP_FUEL, RefuelTarget.GROUP_DEF
 

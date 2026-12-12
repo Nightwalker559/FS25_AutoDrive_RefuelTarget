@@ -1,19 +1,40 @@
--- Adds the "refuel destination" rows to AutoDrive's settings: one in the vehicle page (this vehicle)
--- and one in the global page (default for all vehicles). AutoDrive's settings screen only knows fixed
--- lists, so the rows are cloned from an existing one and filled with the current stations each time
--- the page opens. The choice itself is stored by RefuelTarget, not by AutoDrive.
+-- Adds the "refuel destination" rows to AutoDrive's settings: in the vehicle page (this vehicle) and in
+-- the global page (default for all vehicles), one row for diesel/electricity/methane and, while the DEF
+-- mod pack is loaded, one for AdBlue. AutoDrive's settings screen only knows fixed lists, so the rows are
+-- cloned from an existing one and filled with the current stations each time the page opens.
+-- The choice itself is stored by RefuelTarget, not by AutoDrive.
 
 RefuelTargetGui = {}
 
 local AD = FS25_AutoDrive
 
-local VEHICLE = "refuelTargetVehicle"
-local DEFAULT = "refuelTargetDefault"
--- first entry of the vehicle list: no own choice, the default applies
+-- first entry of a vehicle list: no own choice, the default applies
 local USE_DEFAULT = false
 
+-- one entry per kind of fuel, in the order of the rows; the setting names are the row names in AutoDrive's pages
+local KINDS = {
+    {
+        group = "fuel", vehicle = "refuelTargetVehicle", default = "refuelTargetDefault", nearest = "rt_nearest",
+        vehicleTitle = "rt_title", vehicleTooltip = "rt_tooltip", defaultTitle = "rt_titleDefault", defaultTooltip = "rt_tooltipDefault",
+    },
+    {
+        group = "def", vehicle = "refuelTargetVehicleDef", default = "refuelTargetDefaultDef", nearest = "rt_nearestDef",
+        vehicleTitle = "rt_titleDef", vehicleTooltip = "rt_tooltipDef", defaultTitle = "rt_titleDefaultDef", defaultTooltip = "rt_tooltipDefaultDef",
+    },
+}
+
 -- what the pages showed when they were loaded, to find out what "Apply" changed
-local shown = { vehicle = nil, vehicleIndex = nil, defaultIndex = nil }
+local shown = { vehicle = nil, vehicleIndex = {}, defaultIndex = {} }
+
+local function getKinds()
+    local kinds = {}
+    for _, kind in ipairs(KINDS) do
+        if kind.group ~= RefuelTarget.GROUP_DEF or RefuelTarget.isDefActive() then
+            table.insert(kinds, kind)
+        end
+    end
+    return kinds
+end
 
 local function newSetting()
     return { values = { 1 }, texts = { "" }, targets = { "" }, default = 1, current = 1, translate = false, isVehicleSpecific = false }
@@ -48,24 +69,26 @@ local function fillSetting(setting, markers, firstEntries)
 end
 
 local function updateLists()
-    local markers = RefuelTarget.getFuelMarkers()
-    local nearest = { target = RefuelTarget.NEAREST, text = "rt_nearest" }
-
-    local defaultSetting = AD.AutoDrive.settings[DEFAULT]
-    fillSetting(defaultSetting, markers, { nearest })
-    defaultSetting.current = indexOfChoice(defaultSetting, RefuelTarget.getDefaultChoice() or RefuelTarget.NEAREST)
-    shown.defaultIndex = defaultSetting.current
-
     local vehicle = AD.AutoDrive.getControlledVehicle()
     shown.vehicle = vehicle
-    local vehicleSetting = AD.AutoDrive.settings[VEHICLE]
-    fillSetting(vehicleSetting, markers, { { target = USE_DEFAULT, text = "rt_useDefault" }, nearest })
-    local choice = vehicle ~= nil and RefuelTarget.getVehicleChoice(vehicle) or nil
-    if choice == nil then
-        choice = USE_DEFAULT
+    for _, kind in ipairs(getKinds()) do
+        local markers = RefuelTarget.getFuelMarkers(kind.group)
+        local nearest = { target = RefuelTarget.NEAREST, text = kind.nearest }
+
+        local defaultSetting = AD.AutoDrive.settings[kind.default]
+        fillSetting(defaultSetting, markers, { nearest })
+        defaultSetting.current = indexOfChoice(defaultSetting, RefuelTarget.getDefaultChoice(kind.group) or RefuelTarget.NEAREST)
+        shown.defaultIndex[kind.group] = defaultSetting.current
+
+        local vehicleSetting = AD.AutoDrive.settings[kind.vehicle]
+        fillSetting(vehicleSetting, markers, { { target = USE_DEFAULT, text = "rt_useDefault" }, nearest })
+        local choice = vehicle ~= nil and RefuelTarget.getVehicleChoice(vehicle, kind.group) or nil
+        if choice == nil then
+            choice = USE_DEFAULT
+        end
+        vehicleSetting.current = indexOfChoice(vehicleSetting, choice)
+        shown.vehicleIndex[kind.group] = vehicleSetting.current
     end
-    vehicleSetting.current = indexOfChoice(vehicleSetting, choice)
-    shown.vehicleIndex = vehicleSetting.current
 end
 
 local function colorRows(boxLayout)
@@ -133,36 +156,43 @@ local function addRows(page)
     end
     page.refuelTargetRowAdded = true
     if page.settingElements.autoRefuel ~= nil then
-        addRow(page, VEHICLE, "rt_title", "rt_tooltip", "autoRefuel")
+        local after = "autoRefuel"
+        for _, kind in ipairs(getKinds()) do
+            addRow(page, kind.vehicle, kind.vehicleTitle, kind.vehicleTooltip, after)
+            after = kind.vehicle
+        end
     elseif page.settingElements.driverWages ~= nil then
-        addRow(page, DEFAULT, "rt_titleDefault", "rt_tooltipDefault")
-    end
-end
-
-local function applyChoice(setting, shownIndex, store)
-    if shownIndex ~= nil and setting.current ~= shownIndex then
-        store(setting.targets[setting.current])
+        for _, kind in ipairs(getKinds()) do
+            addRow(page, kind.default, kind.defaultTitle, kind.defaultTooltip)
+        end
     end
 end
 
 -- called after AutoDrive applied the changed settings of the screen
 function RefuelTargetGui.onApplied()
-    local vehicleSetting = AD.AutoDrive.settings[VEHICLE]
-    if shown.vehicle ~= nil then
-        applyChoice(vehicleSetting, shown.vehicleIndex, function(target)
-            RefuelTarget.setVehicleChoice(shown.vehicle, target ~= USE_DEFAULT and target or nil)
-        end)
+    for _, kind in ipairs(getKinds()) do
+        local vehicleSetting = AD.AutoDrive.settings[kind.vehicle]
+        local shownIndex = shown.vehicleIndex[kind.group]
+        if shown.vehicle ~= nil and shownIndex ~= nil and vehicleSetting.current ~= shownIndex then
+            local target = vehicleSetting.targets[vehicleSetting.current]
+            RefuelTarget.setVehicleChoice(shown.vehicle, kind.group, target ~= USE_DEFAULT and target or nil)
+        end
+        shown.vehicleIndex[kind.group] = vehicleSetting.current
+
+        local defaultSetting = AD.AutoDrive.settings[kind.default]
+        shownIndex = shown.defaultIndex[kind.group]
+        if shownIndex ~= nil and defaultSetting.current ~= shownIndex then
+            RefuelTarget.setDefaultChoice(kind.group, defaultSetting.targets[defaultSetting.current])
+        end
+        shown.defaultIndex[kind.group] = defaultSetting.current
     end
-    shown.vehicleIndex = vehicleSetting.current
-    applyChoice(AD.AutoDrive.settings[DEFAULT], shown.defaultIndex, function(target)
-        RefuelTarget.setDefaultChoice(target)
-    end)
-    shown.defaultIndex = AD.AutoDrive.settings[DEFAULT].current
 end
 
 function RefuelTargetGui.install()
-    AD.AutoDrive.settings[VEHICLE] = newSetting()
-    AD.AutoDrive.settings[DEFAULT] = newSetting()
+    for _, kind in ipairs(KINDS) do
+        AD.AutoDrive.settings[kind.vehicle] = newSetting()
+        AD.AutoDrive.settings[kind.default] = newSetting()
+    end
 
     local pageClass = AD.ADSettingsPage
     local loadGUISettings = pageClass.loadGUISettings
@@ -170,10 +200,12 @@ function RefuelTargetGui.install()
         local ok, message = pcall(function()
             addRows(self)
             updateLists()
-            for _, name in ipairs({ VEHICLE, DEFAULT }) do
-                local element = self.settingElements[name]
-                if element ~= nil then
-                    element:setTexts(AD.AutoDrive.settings[name].texts)
+            for _, kind in ipairs(getKinds()) do
+                for _, name in ipairs({ kind.vehicle, kind.default }) do
+                    local element = self.settingElements[name]
+                    if element ~= nil then
+                        element:setTexts(AD.AutoDrive.settings[name].texts)
+                    end
                 end
             end
         end)

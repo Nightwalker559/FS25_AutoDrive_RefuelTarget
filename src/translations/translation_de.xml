@@ -3,11 +3,16 @@
 <l10n>
     <texts>
         <text name="rt_title" text="Tankziel"/>
-        <text name="rt_tooltip" text="Tankstelle, die dieses Fahrzeug zum Tanken anfährt. Hat sie keinen Treibstoff, wird die nächste Tankstelle genommen. Produktionen werden nie angefahren."/>
+        <text name="rt_tooltip" text="Tankstelle, die dieses Fahrzeug für Diesel, Strom oder Methan anfährt. Hat sie keinen Treibstoff, wird die nächste Tankstelle genommen. Produktionen werden nie angefahren."/>
         <text name="rt_titleDefault" text="Tankziel (Standard)"/>
-        <text name="rt_tooltipDefault" text="Tankstelle, die alle Fahrzeuge zum Tanken anfahren, solange ein Fahrzeug keine eigene Wahl hat. Hat sie keinen Treibstoff, wird die nächste Tankstelle genommen. Produktionen werden nie angefahren."/>
+        <text name="rt_tooltipDefault" text="Tankstelle, die alle Fahrzeuge für Diesel, Strom oder Methan anfahren, solange ein Fahrzeug keine eigene Wahl hat. Hat sie keinen Treibstoff, wird die nächste Tankstelle genommen. Produktionen werden nie angefahren."/>
+        <text name="rt_titleDef" text="Tankziel AdBlue"/>
+        <text name="rt_tooltipDef" text="Station, die dieses Fahrzeug für AdBlue anfährt. Hat sie keins, wird die nächste AdBlue-Station genommen. Produktionen werden nie angefahren."/>
+        <text name="rt_titleDefaultDef" text="Tankziel AdBlue (Standard)"/>
+        <text name="rt_tooltipDefaultDef" text="Station, die alle Fahrzeuge für AdBlue anfahren, solange ein Fahrzeug keine eigene Wahl hat. Hat sie keins, wird die nächste AdBlue-Station genommen. Produktionen werden nie angefahren."/>
         <text name="rt_useDefault" text="Wie Standard"/>
         <text name="rt_nearest" text="Nächste Tankstelle"/>
+        <text name="rt_nearestDef" text="Nächste AdBlue-Station"/>
         <text name="rt_missing" text="%s (nicht gefunden)"/>
     </texts>
 </l10n>

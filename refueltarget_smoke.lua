@@ -24,13 +24,14 @@ unpack = unpack or table.unpack
 function table.contains(t, v) for _, x in pairs(t) do if x == v then return true end end return false end
 function getUserProfileAppPath() return "profile/" end
 function createFolder() end
-function MathUtil_vector2Length(x, z) return math.sqrt(x * x + z * z) end
-MathUtil = { vector2Length = MathUtil_vector2Length }
+MathUtil = { vector2Length = function(x, z) return math.sqrt(x * x + z * z) end }
 CollisionFlag = { FILLABLE = 1, TRIGGER = 2, getHasMaskFlagSet = function() return true end, getHasGroupFlagSet = function() return true end }
 InGameMenuSettingsFrame = { COLOR_ALTERNATING = { [true] = { 1, 1, 1, 1 }, [false] = { 0, 0, 0, 1 } } }
 g_i18n = { getText = function(_, key) return key end }
+g_modIsLoaded = { FS25_DefModPack = true }
 
-local fillTypes = { DIESEL = 1, DEF = 2, ADBLUE = 7 }
+local DIESEL, DEF, METHANE = 1, 2, 3
+local fillTypes = { DIESEL = DIESEL, DEF = DEF, METHANE = METHANE }
 g_fillTypeManager = { getFillTypeIndexByName = function(_, name) return fillTypes[name] end }
 
 -- XML files in memory
@@ -52,26 +53,29 @@ function addModEventListener(listener) table.insert(listeners, listener) end
 
 -- ---------------------------------------------------------------- map
 local function station(name) return { name = name } end
-local stationA, tank, refinery, farmDiesel, adBlueTank, adBlueProduction =
-    station("A"), station("tank"), station("refinery"), station("farmDiesel"), station("adBlueTank"), station("adBlueProduction")
+local stationA, tank, refinery, farmDiesel, defStation, defProduction, combo =
+    station("A"), station("tank"), station("refinery"), station("farmDiesel"), station("defStation"), station("defProduction"), station("combo")
 
-local function trigger(source, x, z, fillType, stock)
-    return { source = source, fillTypes = { [fillType] = true }, triggerNode = 1, x = x, z = z, stock = stock }
+local function trigger(source, x, stock, ...)
+    local offered = {}
+    for _, fillType in ipairs({ ... }) do offered[fillType] = true end
+    return { source = source, fillTypes = offered, triggerNode = 1, x = x, z = 0, stock = stock }
 end
 local triggerList = {
-    trigger(stationA, 100, 0, 1, 1000),
-    trigger(tank, 500, 0, 1, 1000),
-    trigger(refinery, 10, 0, 1, 1000),
-    trigger(farmDiesel, 20, 0, 1, 1000),
-    trigger(adBlueTank, 300, 0, 7, 1000),
-    trigger(adBlueProduction, 30, 0, 7, 1000),
+    trigger(stationA, 100, 1000, DIESEL),
+    trigger(tank, 500, 1000, DIESEL),
+    trigger(refinery, 10, 1000, DIESEL),
+    trigger(farmDiesel, 20, 1000, DIESEL),
+    trigger(defStation, 300, 1000, DEF),
+    trigger(defProduction, 30, 1000, DEF),
+    trigger(combo, 800, 1000, DIESEL, DEF),
 }
 
 -- marker name -> x position; the id is the index
 local markerList = {
     { name = "Tankstelle A", x = 105 }, { name = "Tanklager Hof 1", x = 505 }, { name = "Raffinerie", x = 12 },
-    { name = "Hofproduktion Diesel", x = 22 }, { name = "AdBlue Tank", x = 305 }, { name = "AdBlue Produktion", x = 32 },
-    { name = "Feld 1", x = 900 },
+    { name = "Hofproduktion Diesel", x = 22 }, { name = "AdBlue Station", x = 305 }, { name = "AdBlue Produktion", x = 32 },
+    { name = "Kombi", x = 805 }, { name = "Feld 1", x = 900 },
 }
 local markers, wayPoints = {}, {}
 for id, entry in ipairs(markerList) do
@@ -79,18 +83,16 @@ for id, entry in ipairs(markerList) do
     wayPoints[id] = { x = entry.x, z = 0 }
 end
 
-local productions = { refinery, farmDiesel, adBlueProduction }
 local placeables = { { spec_productionPoint = nil } }
-for _, loadingStation in ipairs(productions) do
+for _, loadingStation in ipairs({ refinery, farmDiesel, defProduction }) do
     table.insert(placeables, { spec_productionPoint = { productionPoint = { loadingStation = loadingStation } } })
 end
 
-local function newVehicle(id, x, adBlueConsumer)
-    local consumers = { DIESEL = { fillType = 1 } }
-    if adBlueConsumer then consumers.ADBLUE = { fillType = 7 } end
-    return { uniqueId = id, x = x, spec_motorized = { consumersByFillTypeName = consumers } }
+-- required: fill types the vehicle needs right now
+local function newVehicle(id, x, required)
+    return { uniqueId = id, x = x, required = required, spec_motorized = { consumersByFillTypeName = { DIESEL = { fillType = DIESEL }, DEF = { fillType = DEF } } } }
 end
-local vehicleA, vehicleB = newVehicle("a", 0, false), newVehicle("b", 0, false)
+local vehicleA, vehicleB = newVehicle("a", 0, { DIESEL }), newVehicle("b", 0, { DIESEL })
 
 g_currentMission = {
     missionInfo = { savegameIndex = 1 },
@@ -107,8 +109,8 @@ function ADTriggerManager.getTriggerPos(t) return t.x, 0, t.z end
 function ADTriggerManager.getRefuelTriggers(vehicle)
     local result = {}
     for _, t in ipairs(triggerList) do
-        for fillType in pairs(t.fillTypes) do
-            if fillType == 1 and t.stock > 0 then table.insert(result, t) end
+        for _, fillType in ipairs(vehicle.required) do
+            if t.fillTypes[fillType] and t.stock > 0 then table.insert(result, t) break end
         end
     end
     return result
@@ -175,9 +177,11 @@ end
 
 local AutoDrive = {
     MAX_REFUEL_TRIGGER_DISTANCE = 15, nonFillableFillTypes = {}, getControlledVehicle = function() return controlled end,
+    getRequiredRefuels = function(vehicle) return vehicle.required end,
     settings = {
         autoRefuel = { texts = { "no", "yes" } }, rotateTargets = { texts = { "1", "2", "3" } }, driverWages = { texts = { "1", "2", "3" } },
-        maxTriggerDistance = { texts = { "1", "2", "3" } },
+        maxTriggerDistance = { texts = { "1", "2", "3" } }, cornerSpeed = { texts = { "1", "2", "3" } }, last = { texts = { "1", "2", "3" } },
+        mapMarkerDetour = { texts = { "1", "2", "3" } },
     },
 }
 local ADSettingsPage = { loadGUISettings = function(self) self.loaded = (self.loaded or 0) + 1 end }
@@ -187,6 +191,8 @@ FS25_AutoDrive = { AutoDrive = AutoDrive, ADTriggerManager = ADTriggerManager, A
 
 dofile(base .. "RefuelTarget.lua")
 dofile(base .. "RefuelTargetGui.lua")
+
+local FUEL, DEFGROUP = RefuelTarget.GROUP_FUEL, RefuelTarget.GROUP_DEF
 
 local function destination(vehicle)
     local id = ADTriggerManager.getClosestRefuelDestination(vehicle, false)
@@ -200,103 +206,155 @@ check("nearest from the other side", destination(vehicleA), "Tanklager Hof 1")
 vehicleA.x = 0
 
 -- ---------------------------------------------------------------- choice
-RefuelTarget.setVehicleChoice(vehicleA, "Tanklager Hof 1")
+RefuelTarget.setVehicleChoice(vehicleA, FUEL, "Tanklager Hof 1")
 check("vehicle choice wins over nearest", destination(vehicleA), "Tanklager Hof 1")
 check("other vehicle unaffected", destination(vehicleB), "Tankstelle A")
 
-RefuelTarget.setDefaultChoice("Tanklager Hof 1")
+RefuelTarget.setDefaultChoice(FUEL, "Tanklager Hof 1")
 check("default applies to vehicle without choice", destination(vehicleB), "Tanklager Hof 1")
-RefuelTarget.setVehicleChoice(vehicleA, RefuelTarget.NEAREST)
+RefuelTarget.setVehicleChoice(vehicleA, FUEL, RefuelTarget.NEAREST)
 check("own 'nearest' beats default", destination(vehicleA), "Tankstelle A")
-RefuelTarget.setVehicleChoice(vehicleA, nil)
+RefuelTarget.setVehicleChoice(vehicleA, FUEL, nil)
 check("no own choice uses default", destination(vehicleA), "Tanklager Hof 1")
 
 triggerList[2].stock = 0
 check("empty choice falls back to nearest station", destination(vehicleB), "Tankstelle A")
 triggerList[1].stock = 0
+check("only combo left besides productions", destination(vehicleB), "Kombi")
+triggerList[7].stock = 0
 check("nothing left but productions", destination(vehicleB), nil)
-triggerList[1].stock, triggerList[2].stock = 1000, 1000
+triggerList[1].stock, triggerList[2].stock, triggerList[7].stock = 1000, 1000, 1000
 
-RefuelTarget.setDefaultChoice("Raffinerie")
+RefuelTarget.setDefaultChoice(FUEL, "Raffinerie")
 check("a production cannot be chosen", destination(vehicleB), "Tankstelle A")
-RefuelTarget.setDefaultChoice("Gibt es nicht")
+RefuelTarget.setDefaultChoice(FUEL, "Gibt es nicht")
 check("unknown marker falls back to nearest", destination(vehicleB), "Tankstelle A")
-RefuelTarget.setDefaultChoice(nil)
+RefuelTarget.setDefaultChoice(FUEL, nil)
+
+-- ---------------------------------------------------------------- AdBlue has its own choice
+vehicleB.required = { DEF }
+check("AdBlue nearest skips the production", destination(vehicleB), "AdBlue Station")
+RefuelTarget.setDefaultChoice(FUEL, "Tanklager Hof 1")
+check("fuel default does not affect AdBlue", destination(vehicleB), "AdBlue Station")
+RefuelTarget.setDefaultChoice(DEFGROUP, "Kombi")
+check("AdBlue default", destination(vehicleB), "Kombi")
+RefuelTarget.setVehicleChoice(vehicleB, DEFGROUP, "AdBlue Station")
+check("AdBlue vehicle choice", destination(vehicleB), "AdBlue Station")
+vehicleB.required = { DIESEL, DEF }
+check("fuel comes first when both are needed", destination(vehicleB), "Tanklager Hof 1")
+vehicleB.required = { DEF }
+RefuelTarget.setVehicleChoice(vehicleB, DEFGROUP, "Tanklager Hof 1")
+check("a diesel-only station cannot serve AdBlue", destination(vehicleB), "AdBlue Station")
+g_modIsLoaded.FS25_DefModPack = nil
+RefuelTarget.setVehicleChoice(vehicleB, DEFGROUP, nil)
+RefuelTarget.setDefaultChoice(DEFGROUP, "Kombi")
+check("without the DEF mod the AdBlue choice is ignored", destination(vehicleB), "AdBlue Station")
+g_modIsLoaded.FS25_DefModPack = true
+RefuelTarget.setDefaultChoice(DEFGROUP, nil)
+RefuelTarget.setDefaultChoice(FUEL, nil)
+vehicleB.required = { DIESEL }
 
 -- ---------------------------------------------------------------- saved per savegame
-RefuelTarget.setVehicleChoice(vehicleA, "Tanklager Hof 1")
-RefuelTarget.setDefaultChoice("Tankstelle A")
+RefuelTarget.setVehicleChoice(vehicleA, FUEL, "Tanklager Hof 1")
+RefuelTarget.setVehicleChoice(vehicleA, DEFGROUP, "Kombi")
+RefuelTarget.setDefaultChoice(FUEL, "Tankstelle A")
+RefuelTarget.setDefaultChoice(DEFGROUP, "AdBlue Station")
 listeners[1]:deleteMap()
-check("vehicle choice survives reload", RefuelTarget.getVehicleChoice(vehicleA), "Tanklager Hof 1")
-check("default survives reload", RefuelTarget.getDefaultChoice(), "Tankstelle A")
+check("vehicle fuel choice survives reload", RefuelTarget.getVehicleChoice(vehicleA, FUEL), "Tanklager Hof 1")
+check("vehicle AdBlue choice survives reload", RefuelTarget.getVehicleChoice(vehicleA, DEFGROUP), "Kombi")
+check("default fuel survives reload", RefuelTarget.getDefaultChoice(FUEL), "Tankstelle A")
+check("default AdBlue survives reload", RefuelTarget.getDefaultChoice(DEFGROUP), "AdBlue Station")
 g_currentMission.missionInfo.savegameIndex = 2
 listeners[1]:loadMap()
-check("other savegame starts empty", RefuelTarget.getDefaultChoice(), nil)
+check("other savegame starts empty", RefuelTarget.getDefaultChoice(FUEL), nil)
 g_currentMission.missionInfo.savegameIndex = 1
 listeners[1]:loadMap()
-RefuelTarget.setVehicleChoice(vehicleA, nil)
-RefuelTarget.setDefaultChoice(nil)
+RefuelTarget.setVehicleChoice(vehicleA, FUEL, nil)
+RefuelTarget.setVehicleChoice(vehicleA, DEFGROUP, nil)
+RefuelTarget.setDefaultChoice(FUEL, nil)
+RefuelTarget.setDefaultChoice(DEFGROUP, nil)
 
--- ---------------------------------------------------------------- station list
-check("fuel markers without AdBlue mod", joined(RefuelTarget.getFuelMarkers()), "Tanklager Hof 1|Tankstelle A")
-vehicleB.spec_motorized.consumersByFillTypeName.ADBLUE = { fillType = 7 }
-check("fuel markers with AdBlue consumer, production still excluded", joined(RefuelTarget.getFuelMarkers()), "AdBlue Tank|Tanklager Hof 1|Tankstelle A")
-vehicleB.spec_motorized.consumersByFillTypeName.ADBLUE = nil
+-- ---------------------------------------------------------------- station lists
+check("fuel markers", joined(RefuelTarget.getFuelMarkers(FUEL)), "Kombi|Tanklager Hof 1|Tankstelle A")
+check("AdBlue markers", joined(RefuelTarget.getFuelMarkers(DEFGROUP)), "AdBlue Station|Kombi")
 
 -- ---------------------------------------------------------------- settings screen
-local vehiclePage = buildPage({ "cornerSpeed", "autoRefuel", "rotateTargets", "last" })
-local defaultPage = buildPage({ "mapMarkerDetour", "driverWages", "maxTriggerDistance" })
-AutoDrive.settings.cornerSpeed, AutoDrive.settings.last = { texts = { "1", "2", "3" } }, { texts = { "1", "2", "3" } }
-AutoDrive.settings.mapMarkerDetour = { texts = { "1", "2", "3" } }
+local function newPages()
+    return buildPage({ "cornerSpeed", "autoRefuel", "rotateTargets", "last" }), buildPage({ "mapMarkerDetour", "driverWages", "maxTriggerDistance" })
+end
+local vehiclePage, defaultPage = newPages()
 
-RefuelTarget.setDefaultChoice("Tankstelle A")
-RefuelTarget.setVehicleChoice(vehicleA, "Tanklager Hof 1")
+RefuelTarget.setDefaultChoice(FUEL, "Tankstelle A")
+RefuelTarget.setDefaultChoice(DEFGROUP, "Kombi")
+RefuelTarget.setVehicleChoice(vehicleA, FUEL, "Tanklager Hof 1")
 ADSettingsPage.loadGUISettings(vehiclePage)
 ADSettingsPage.loadGUISettings(defaultPage)
 
 local rows = vehiclePage.boxLayout.elements
-local newRow
-for index, row in ipairs(rows) do
-    if row.elements[1] == vehiclePage.settingElements.refuelTargetVehicle then newRow = index end
+local function rowOf(page, name)
+    for index, row in ipairs(page.boxLayout.elements) do
+        if row.elements[1] == page.settingElements[name] then return index end
+    end
 end
-check("vehicle row added behind autoRefuel", newRow, 3)
-check("vehicle page has 5 rows", #rows, 5)
-check("vehicle row keeps stripes alternating", rows[4].color[1] ~= rows[3].color[1], true)
-check("vehicle row title", rows[3].elements[2].text, "rt_title")
-check("vehicle row tooltip", vehiclePage.settingElements.refuelTargetVehicle.elements[1].text, "rt_tooltip")
-check("vehicle list", joined(vehiclePage.settingElements.refuelTargetVehicle.texts), "rt_useDefault|rt_nearest|Tanklager Hof 1|Tankstelle A")
-check("vehicle row shows the saved choice", AutoDrive.settings.refuelTargetVehicle.current, 3)
-check("default list", joined(defaultPage.settingElements.refuelTargetDefault.texts), "rt_nearest|Tanklager Hof 1|Tankstelle A")
-check("default row shows the saved choice", AutoDrive.settings.refuelTargetDefault.current, 3)
-check("default row appended last", defaultPage.boxLayout.elements[4].elements[1], defaultPage.settingElements.refuelTargetDefault)
-check("original rows still registered", vehiclePage.settingElements.autoRefuel ~= nil, true)
+check("fuel row behind autoRefuel", rowOf(vehiclePage, "refuelTargetVehicle"), 3)
+check("AdBlue row behind the fuel row", rowOf(vehiclePage, "refuelTargetVehicleDef"), 4)
+check("vehicle page has 6 rows", #rows, 6)
+check("stripes alternate", rows[5].color[1] ~= rows[4].color[1], true)
+check("fuel row title", rows[3].elements[2].text, "rt_title")
+check("AdBlue row title", rows[4].elements[2].text, "rt_titleDef")
+check("AdBlue row tooltip", vehiclePage.settingElements.refuelTargetVehicleDef.elements[1].text, "rt_tooltipDef")
+check("vehicle fuel list", joined(vehiclePage.settingElements.refuelTargetVehicle.texts), "rt_useDefault|rt_nearest|Kombi|Tanklager Hof 1|Tankstelle A")
+check("vehicle AdBlue list", joined(vehiclePage.settingElements.refuelTargetVehicleDef.texts), "rt_useDefault|rt_nearestDef|AdBlue Station|Kombi")
+check("vehicle fuel row shows the saved choice", AutoDrive.settings.refuelTargetVehicle.current, 4)
+check("vehicle AdBlue row shows use default", AutoDrive.settings.refuelTargetVehicleDef.current, 1)
+check("default fuel list", joined(defaultPage.settingElements.refuelTargetDefault.texts), "rt_nearest|Kombi|Tanklager Hof 1|Tankstelle A")
+check("default fuel row", AutoDrive.settings.refuelTargetDefault.current, 4)
+check("default AdBlue row", AutoDrive.settings.refuelTargetDefaultDef.current, 3)
+check("default page rows appended in order", defaultPage.boxLayout.elements[4].elements[1], defaultPage.settingElements.refuelTargetDefault)
+check("default page AdBlue row last", defaultPage.boxLayout.elements[5].elements[1], defaultPage.settingElements.refuelTargetDefaultDef)
 check("original page load still runs", vehiclePage.loaded, 1)
 
 ADSettingsPage.loadGUISettings(vehiclePage)
-check("second open adds no second row", #vehiclePage.boxLayout.elements, 5)
+check("second open adds no second row", #vehiclePage.boxLayout.elements, 6)
 
--- user changes both rows and presses Apply
+-- user changes rows and presses Apply
 AutoDrive.settings.refuelTargetVehicle.current = 1
+AutoDrive.settings.refuelTargetVehicleDef.current = 3
 AutoDrive.settings.refuelTargetDefault.current = 2
+AutoDrive.settings.refuelTargetDefaultDef.current = 2
 ADSettings.onClickOK({})
-check("apply: vehicle back to default", RefuelTarget.getVehicleChoice(vehicleA), nil)
-check("apply: new default", RefuelTarget.getDefaultChoice(), "Tanklager Hof 1")
+check("apply: vehicle fuel back to default", RefuelTarget.getVehicleChoice(vehicleA, FUEL), nil)
+check("apply: vehicle AdBlue", RefuelTarget.getVehicleChoice(vehicleA, DEFGROUP), "AdBlue Station")
+check("apply: default fuel", RefuelTarget.getDefaultChoice(FUEL), "Kombi")
+check("apply: default AdBlue", RefuelTarget.getDefaultChoice(DEFGROUP), "AdBlue Station")
 AutoDrive.settings.refuelTargetVehicle.current = 2
 ADSettings.onClickOK({})
-check("apply: vehicle nearest", RefuelTarget.getVehicleChoice(vehicleA), RefuelTarget.NEAREST)
-RefuelTarget.setDefaultChoice(nil)
+check("apply: vehicle nearest", RefuelTarget.getVehicleChoice(vehicleA, FUEL), RefuelTarget.NEAREST)
+RefuelTarget.setDefaultChoice(FUEL, nil)
+RefuelTarget.setDefaultChoice(DEFGROUP, nil)
 
 -- a station that no longer exists stays selectable
-RefuelTarget.setVehicleChoice(vehicleA, "Alt")
+RefuelTarget.setVehicleChoice(vehicleA, FUEL, "Alt")
 ADSettingsPage.loadGUISettings(vehiclePage)
-check("missing station listed", vehiclePage.settingElements.refuelTargetVehicle.texts[5], "rt_missing")
-check("missing station selected", AutoDrive.settings.refuelTargetVehicle.current, 5)
+check("missing station listed", vehiclePage.settingElements.refuelTargetVehicle.texts[6], "rt_missing")
+check("missing station selected", AutoDrive.settings.refuelTargetVehicle.current, 6)
 
--- without a controlled vehicle the vehicle row still loads
+-- without a controlled vehicle the vehicle rows still load
 controlled = nil
 ADSettingsPage.loadGUISettings(vehiclePage)
 check("no vehicle: use default shown", AutoDrive.settings.refuelTargetVehicle.current, 1)
 ADSettings.onClickOK({})
-check("no vehicle: nothing stored", RefuelTarget.getVehicleChoice(vehicleA), "Alt")
+check("no vehicle: nothing stored", RefuelTarget.getVehicleChoice(vehicleA, FUEL), "Alt")
+controlled = vehicleA
+
+-- without the DEF mod pack there are no AdBlue rows
+g_modIsLoaded.FS25_DefModPack = nil
+local plainVehiclePage, plainDefaultPage = newPages()
+ADSettingsPage.loadGUISettings(plainVehiclePage)
+ADSettingsPage.loadGUISettings(plainDefaultPage)
+check("no DEF mod: vehicle page has 5 rows", #plainVehiclePage.boxLayout.elements, 5)
+check("no DEF mod: no AdBlue vehicle row", plainVehiclePage.settingElements.refuelTargetVehicleDef, nil)
+check("no DEF mod: default page has 4 rows", #plainDefaultPage.boxLayout.elements, 4)
+check("no DEF mod: no AdBlue default row", plainDefaultPage.settingElements.refuelTargetDefaultDef, nil)
 
 if failures == 0 then print("OK") else print(failures .. " failures") os.exit(1) end

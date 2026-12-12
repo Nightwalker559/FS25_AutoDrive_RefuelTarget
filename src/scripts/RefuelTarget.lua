@@ -1,15 +1,24 @@
 -- Lets the user choose which fuel station AutoDrive drives to when a vehicle needs fuel,
 -- per vehicle and as default for all vehicles. AutoDrive itself always takes the closest one.
--- Hooks AutoDrive's trigger manager; the settings rows are added by RefuelTargetGui.lua.
+-- Two kinds of fuel have their own choice: diesel/electricity/methane and, with the DEF mod pack,
+-- AdBlue (the game's DEF). Hooks AutoDrive's trigger manager; the settings rows are added by RefuelTargetGui.lua.
 
 RefuelTarget = {}
 
 -- stored choice: nil = not set (vehicle: use default), "" = nearest station, otherwise the AutoDrive marker name
 RefuelTarget.NEAREST = ""
--- fuels that exist in the base game; fuels of mods (e.g. AdBlue) are found through the vehicles' consumers
-RefuelTarget.BASE_FUEL_NAMES = { "DIESEL", "ELECTRICCHARGE", "METHANE", "DEF" }
+RefuelTarget.GROUP_FUEL = "fuel"
+RefuelTarget.GROUP_DEF = "def"
+-- the mod that makes AdBlue (DEF) a fuel of its own; without it the DEF choice does not exist
+RefuelTarget.DEF_MOD = "FS25_DefModPack"
+-- fuels of the base game; fuels of other mods are found through the vehicles' consumers
+RefuelTarget.BASE_FUEL_NAMES = { "DIESEL", "ELECTRICCHARGE", "METHANE" }
+RefuelTarget.DEF_NAME = "DEF"
 
 local AD = FS25_AutoDrive
+
+-- attribute of the savegame file per group
+local XML_ATTRIBUTE = { fuel = "marker", def = "defMarker" }
 
 local state = nil
 
@@ -20,17 +29,23 @@ local function getFilePath()
 end
 
 local function loadState()
-    local loaded = { default = nil, vehicles = {} }
+    local loaded = { default = {}, vehicles = {} }
     local path = getFilePath()
     if fileExists(path) then
         local xml = loadXMLFile("refuelTarget", path)
-        loaded.default = getXMLString(xml, "refuelTarget.default#marker")
+        for group, attribute in pairs(XML_ATTRIBUTE) do
+            loaded.default[group] = getXMLString(xml, "refuelTarget.default#" .. attribute)
+        end
         local i = 0
         while true do
             local key = string.format("refuelTarget.vehicles.vehicle(%d)", i)
             local id = getXMLString(xml, key .. "#id")
             if id == nil then break end
-            loaded.vehicles[id] = getXMLString(xml, key .. "#marker") or RefuelTarget.NEAREST
+            local entry = {}
+            for group, attribute in pairs(XML_ATTRIBUTE) do
+                entry[group] = getXMLString(xml, key .. "#" .. attribute)
+            end
+            loaded.vehicles[id] = entry
             i = i + 1
         end
         delete(xml)
@@ -49,43 +64,60 @@ local function saveState()
     createFolder(getUserProfileAppPath() .. "modSettings/")
     createFolder(getUserProfileAppPath() .. "modSettings/" .. g_currentModName .. "/")
     local xml = createXMLFile("refuelTarget", getFilePath(), "refuelTarget")
-    if state.default ~= nil then
-        setXMLString(xml, "refuelTarget.default#marker", state.default)
+    for group, attribute in pairs(XML_ATTRIBUTE) do
+        if state.default[group] ~= nil then
+            setXMLString(xml, "refuelTarget.default#" .. attribute, state.default[group])
+        end
     end
     local i = 0
-    for id, marker in pairs(state.vehicles) do
+    for id, entry in pairs(state.vehicles) do
         local key = string.format("refuelTarget.vehicles.vehicle(%d)", i)
         setXMLString(xml, key .. "#id", id)
-        setXMLString(xml, key .. "#marker", marker)
+        for group, attribute in pairs(XML_ATTRIBUTE) do
+            if entry[group] ~= nil then
+                setXMLString(xml, key .. "#" .. attribute, entry[group])
+            end
+        end
         i = i + 1
     end
     saveXMLFile(xml)
     delete(xml)
 end
 
-function RefuelTarget.getVehicleChoice(vehicle)
-    return getState().vehicles[vehicle.uniqueId]
+function RefuelTarget.isDefActive()
+    return g_modIsLoaded ~= nil and g_modIsLoaded[RefuelTarget.DEF_MOD] == true
 end
 
-function RefuelTarget.getDefaultChoice()
-    return getState().default
+function RefuelTarget.getVehicleChoice(vehicle, group)
+    local entry = getState().vehicles[vehicle.uniqueId]
+    return entry ~= nil and entry[group] or nil
 end
 
-function RefuelTarget.setVehicleChoice(vehicle, choice)
-    getState().vehicles[vehicle.uniqueId] = choice
+function RefuelTarget.getDefaultChoice(group)
+    return getState().default[group]
+end
+
+function RefuelTarget.setVehicleChoice(vehicle, group, choice)
+    local vehicles = getState().vehicles
+    local entry = vehicles[vehicle.uniqueId] or {}
+    entry[group] = choice
+    vehicles[vehicle.uniqueId] = next(entry) ~= nil and entry or nil
     saveState()
 end
 
-function RefuelTarget.setDefaultChoice(choice)
-    getState().default = choice
+function RefuelTarget.setDefaultChoice(group, choice)
+    getState().default[group] = choice
     saveState()
 end
 
--- marker name the vehicle has to drive to, nil = nearest station
-function RefuelTarget.getTargetName(vehicle)
-    local choice = RefuelTarget.getVehicleChoice(vehicle)
+-- marker name the vehicle has to drive to for this kind of fuel, nil = nearest station
+function RefuelTarget.getTargetName(vehicle, group)
+    if group == RefuelTarget.GROUP_DEF and not RefuelTarget.isDefActive() then
+        return nil
+    end
+    local choice = RefuelTarget.getVehicleChoice(vehicle, group)
     if choice == nil then
-        choice = RefuelTarget.getDefaultChoice()
+        choice = RefuelTarget.getDefaultChoice(group)
     end
     if choice == nil or choice == RefuelTarget.NEAREST then
         return nil
@@ -106,8 +138,20 @@ local function getProductionStations()
     return stations
 end
 
-local function getFuelFillTypes()
+local function getDefFillType()
+    return g_fillTypeManager:getFillTypeIndexByName(RefuelTarget.DEF_NAME)
+end
+
+-- fill types of one kind of fuel: AdBlue (DEF) on its own, or everything else AutoDrive refuels
+local function getFuelFillTypes(group)
+    local def = getDefFillType()
     local fillTypes = {}
+    if group == RefuelTarget.GROUP_DEF then
+        if def ~= nil then
+            fillTypes[def] = true
+        end
+        return fillTypes
+    end
     for _, name in ipairs(RefuelTarget.BASE_FUEL_NAMES) do
         local index = g_fillTypeManager:getFillTypeIndexByName(name)
         if index ~= nil then
@@ -118,13 +162,26 @@ local function getFuelFillTypes()
         local spec = vehicle.spec_motorized
         if spec ~= nil and spec.consumersByFillTypeName ~= nil then
             for name, consumer in pairs(spec.consumersByFillTypeName) do
-                if not table.contains(AD.AutoDrive.nonFillableFillTypes, name) then
+                if consumer.fillType ~= def and not table.contains(AD.AutoDrive.nonFillableFillTypes, name) then
                     fillTypes[consumer.fillType] = true
                 end
             end
         end
     end
     return fillTypes
+end
+
+-- kind of fuel the vehicle needs now: fuel first, AdBlue only when nothing else is needed (the next trip then)
+local function getRequiredGroup(vehicle, ignoreFillLevel)
+    local def = getDefFillType()
+    local group = nil
+    for _, fillType in ipairs(AD.AutoDrive.getRequiredRefuels(vehicle, ignoreFillLevel)) do
+        if fillType ~= def then
+            return RefuelTarget.GROUP_FUEL
+        end
+        group = RefuelTarget.GROUP_DEF
+    end
+    return group
 end
 
 local function isVehicleTrigger(trigger)
@@ -142,10 +199,10 @@ local function offersFuel(trigger, fuelFillTypes)
     return false
 end
 
--- sorted names of all AutoDrive markers that lie at a fuel station (no productions), independent of the stock
-function RefuelTarget.getFuelMarkers()
+-- sorted names of all AutoDrive markers that lie at a station of this kind of fuel (no productions), independent of the stock
+function RefuelTarget.getFuelMarkers(group)
     local productions = getProductionStations()
-    local fuelFillTypes = getFuelFillTypes()
+    local fuelFillTypes = getFuelFillTypes(group)
     local positions = {}
     for _, trigger in pairs(AD.ADTriggerManager.getLoadTriggers()) do
         if trigger.fillTypes ~= nil and not productions[trigger.source] and isVehicleTrigger(trigger) and offersFuel(trigger, fuelFillTypes) then
@@ -207,7 +264,8 @@ function RefuelTarget.install()
     end
 
     triggerManager.getClosestRefuelDestination = function(vehicle, ignoreFillLevel)
-        local wanted = RefuelTarget.getTargetName(vehicle)
+        local group = getRequiredGroup(vehicle, ignoreFillLevel)
+        local wanted = group ~= nil and RefuelTarget.getTargetName(vehicle, group) or nil
         if wanted ~= nil then
             local destination = findChosenDestination(vehicle, ignoreFillLevel, wanted)
             if destination ~= nil then

@@ -15,7 +15,8 @@ In the AutoDrive settings:
 
 - **Vehicle settings > Refuel destination**: for the selected vehicle, for diesel, electricity and methane. *Same as all vehicles*, *Nearest fuel station* or a specific station.
 - **Global settings > Refuel destination (all vehicles)**: for all vehicles without their own choice.
-- **Refuel destination AdBlue** (vehicle and default): the same for AdBlue. These rows only exist while the Def Mod Pack (`FS25_DefModPack`) is loaded.
+- **Refuel destination AdBlue** (vehicle and all vehicles): the same for AdBlue. These rows only exist while the Def Mod Pack (`FS25_DefModPack`) is loaded.
+- **Save as default** (AutoDrive button) also makes the refuel destination of the selected vehicle the one for all vehicles.
 
 ### Rules
 
@@ -49,7 +50,8 @@ In den AutoDrive-Einstellungen:
 
 - **Fahrzeug-Einstellungen > Tankziel**: für das gewählte Fahrzeug, für Diesel, Strom und Methan. *Wie alle Fahrzeuge*, *Nächste Tankstelle* oder eine bestimmte Tankstelle.
 - **Globale Einstellungen > Tankziel (alle Fahrzeuge)**: für alle Fahrzeuge ohne eigene Wahl.
-- **Tankziel AdBlue** (Fahrzeug und Standard): dasselbe für AdBlue. Die Zeilen gibt es nur, solange das Def-AdBlue-Modpack (`FS25_DefModPack`) geladen ist.
+- **Tankziel AdBlue** (Fahrzeug und alle Fahrzeuge): dasselbe für AdBlue. Die Zeilen gibt es nur, solange das Def-AdBlue-Modpack (`FS25_DefModPack`) geladen ist.
+- **Als Standard speichern** (AutoDrive-Knopf) übernimmt das Tankziel des gewählten Fahrzeugs auch für alle Fahrzeuge.
 
 ### Regeln
 

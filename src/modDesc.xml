@@ -12,8 +12,8 @@
         <de><![CDATA[Ergänzt AutoDrive um die Wahl der Tankstelle. Ohne diesen Mod fährt AutoDrive immer die nächste Tankstelle an.
 
 In den AutoDrive-Einstellungen:
-- Fahrzeug-Einstellungen: "Tankziel" für das gewählte Fahrzeug (Wie Standard, nächste Tankstelle oder eine bestimmte Tankstelle) für Diesel, Strom und Methan.
-- Globale Einstellungen: "Tankziel (Standard)" für alle Fahrzeuge ohne eigene Wahl.
+- Fahrzeug-Einstellungen: "Tankziel" für das gewählte Fahrzeug (Wie alle Fahrzeuge, nächste Tankstelle oder eine bestimmte Tankstelle) für Diesel, Strom und Methan.
+- Globale Einstellungen: "Tankziel (alle Fahrzeuge)" für alle Fahrzeuge ohne eigene Wahl.
 - Mit dem Def-AdBlue-Modpack (FS25_DefModPack) kommt je Seite eine Zeile "Tankziel AdBlue" dazu. Ohne den Mod gibt es sie nicht.
 
 Zur Auswahl stehen alle AutoDrive-Ziele an einer Tankstelle, Zapfsäule oder Ladesäule sowie an einem Treibstofftank deines Hofes. Hat das gewählte Ziel keinen Treibstoff, fährt das Fahrzeug die nächste passende Station an. Tanks anderer Höfe, Produktionen (Raffinerie, Diesel-Hofproduktion, AdBlue-Produktion), Umladepunkte für Züge und Läden für viele Flüssigkeiten werden nie angefahren. Der Mod Def-AdBlue-Modpack wird nicht vorausgesetzt.
@@ -22,8 +22,8 @@ Benötigt AutoDrive. Nur Einzelspieler.]]></de>
         <en><![CDATA[Adds a fuel station choice to AutoDrive. Without this mod AutoDrive always drives to the nearest fuel station.
 
 In the AutoDrive settings:
-- Vehicle settings: "Refuel destination" for the selected vehicle (same as default, nearest station or a specific station) for diesel, electricity and methane.
-- Global settings: "Refuel destination (default)" for all vehicles without their own choice.
+- Vehicle settings: "Refuel destination" for the selected vehicle (same as all vehicles, nearest station or a specific station) for diesel, electricity and methane.
+- Global settings: "Refuel destination (all vehicles)" for all vehicles without their own choice.
 - With the Def Mod Pack (FS25_DefModPack) each page gets an extra row "Refuel destination AdBlue". Without that mod the row does not exist.
 
 All AutoDrive destinations at a gas station, pump or charging point, or at a fuel tank of your own farm, are offered. If the chosen destination has no fuel, the vehicle drives to the nearest suitable station. Tanks of other farms, productions (refinery, farm diesel production, AdBlue production), transfer points for trains and shops for many liquids are never used. The Def Mod Pack is not required.

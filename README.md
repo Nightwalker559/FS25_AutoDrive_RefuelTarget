@@ -13,8 +13,8 @@ When a vehicle needs fuel, AutoDrive always drives to the nearest fuel station (
 
 In the AutoDrive settings:
 
-- **Vehicle settings > Refuel destination**: for the selected vehicle, for diesel, electricity and methane. *Same as default*, *Nearest fuel station* or a specific station.
-- **Global settings > Refuel destination (default)**: for all vehicles without their own choice.
+- **Vehicle settings > Refuel destination**: for the selected vehicle, for diesel, electricity and methane. *Same as all vehicles*, *Nearest fuel station* or a specific station.
+- **Global settings > Refuel destination (all vehicles)**: for all vehicles without their own choice.
 - **Refuel destination AdBlue** (vehicle and default): the same for AdBlue. These rows only exist while the Def Mod Pack (`FS25_DefModPack`) is loaded.
 
 ### Rules
@@ -47,8 +47,8 @@ Braucht ein Fahrzeug Treibstoff, fährt AutoDrive immer die nächste Tankstelle 
 
 In den AutoDrive-Einstellungen:
 
-- **Fahrzeug-Einstellungen > Tankziel**: für das gewählte Fahrzeug, für Diesel, Strom und Methan. *Wie Standard*, *Nächste Tankstelle* oder eine bestimmte Tankstelle.
-- **Globale Einstellungen > Tankziel (Standard)**: für alle Fahrzeuge ohne eigene Wahl.
+- **Fahrzeug-Einstellungen > Tankziel**: für das gewählte Fahrzeug, für Diesel, Strom und Methan. *Wie alle Fahrzeuge*, *Nächste Tankstelle* oder eine bestimmte Tankstelle.
+- **Globale Einstellungen > Tankziel (alle Fahrzeuge)**: für alle Fahrzeuge ohne eigene Wahl.
 - **Tankziel AdBlue** (Fahrzeug und Standard): dasselbe für AdBlue. Die Zeilen gibt es nur, solange das Def-AdBlue-Modpack (`FS25_DefModPack`) geladen ist.
 
 ### Regeln

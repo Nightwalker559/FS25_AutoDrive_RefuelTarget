@@ -228,6 +228,7 @@ local ADSettings = { onClickOK = function(self)
         end
     end
 end }
+ADSettings.onClickSetDefault = ADSettings.onClickOK -- same reload as applying
 
 FS25_AutoDrive = { AutoDrive = AutoDrive, ADTriggerManager = ADTriggerManager, ADGraphManager = ADGraphManager, ADSettingsPage = ADSettingsPage, ADSettings = ADSettings }
 
@@ -395,6 +396,18 @@ check("apply: list still shows the pick after the reload", AutoDrive.settings.re
 AutoDrive.settings.refuelTargetVehicle.new = 2
 ADSettings.onClickOK({})
 check("apply: vehicle nearest", RefuelTarget.getVehicleChoice(vehicleA, FUEL), RefuelTarget.NEAREST)
+
+-- "save as default": the vehicle's pick stays and becomes the default for all vehicles
+AutoDrive.settings.refuelTargetVehicle.new = 3
+AutoDrive.settings.refuelTargetVehicleDef.new = 3
+ADSettings.onClickSetDefault({})
+local pickedStation = AutoDrive.settings.refuelTargetVehicle.targets[3]
+check("save as default: vehicle keeps its pick", RefuelTarget.getVehicleChoice(vehicleA, FUEL), pickedStation)
+check("save as default: list still shows it", AutoDrive.settings.refuelTargetVehicle.current, 3)
+check("save as default: default for fuel", RefuelTarget.getDefaultChoice(FUEL), pickedStation)
+check("save as default: default for AdBlue", RefuelTarget.getDefaultChoice(DEFGROUP), "AdBlue Station")
+RefuelTarget.setVehicleChoice(vehicleA, FUEL, RefuelTarget.NEAREST)
+RefuelTarget.setVehicleChoice(vehicleA, DEFGROUP, nil)
 RefuelTarget.setDefaultChoice(FUEL, nil)
 RefuelTarget.setDefaultChoice(DEFGROUP, nil)
 

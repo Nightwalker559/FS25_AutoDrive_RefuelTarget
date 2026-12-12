@@ -175,7 +175,9 @@ end
 
 -- Stores what the user picked since the pages were loaded. Must run before AutoDrive applies its settings:
 -- applying makes AutoDrive reload all pages, and that refills the lists from the stored choice.
-function RefuelTargetGui.storePicked()
+-- asDefault ("save as default"): the choice of this vehicle also becomes the one for all vehicles, like AutoDrive does
+-- with its own vehicle settings.
+function RefuelTargetGui.storePicked(asDefault)
     for _, kind in ipairs(getKinds()) do
         local vehicleSetting = AD.AutoDrive.settings[kind.vehicle]
         local shownIndex = shown.vehicleIndex[kind.group]
@@ -192,6 +194,11 @@ function RefuelTargetGui.storePicked()
         if shownIndex ~= nil and picked ~= nil and picked ~= shownIndex then
             RefuelTarget.setDefaultChoice(kind.group, defaultSetting.targets[picked])
             shown.defaultIndex[kind.group] = picked
+        end
+
+        local own = asDefault and shown.vehicle ~= nil and RefuelTarget.getVehicleChoice(shown.vehicle, kind.group) or nil
+        if own ~= nil then
+            RefuelTarget.setDefaultChoice(kind.group, own)
         end
     end
 end
@@ -229,14 +236,17 @@ function RefuelTargetGui.install()
         loadGUISettings(self)
     end
 
+    -- both buttons make AutoDrive reload the pages afterwards, so the pick has to be stored first
     local settingsClass = AD.ADSettings
-    local onClickOK = settingsClass.onClickOK
-    settingsClass.onClickOK = function(self, ...)
-        local ok, message = pcall(RefuelTargetGui.storePicked)
-        if not ok then
-            Logging.warning("[%s] storing the choice failed: %s", RefuelTarget.MOD_NAME, tostring(message))
-        end
-        onClickOK(self, ...)
+    for _, button in ipairs({ { name = "onClickOK", asDefault = false }, { name = "onClickSetDefault", asDefault = true } }) do
+        local original = settingsClass[button.name]
+        settingsClass[button.name] = original ~= nil and function(self, ...)
+            local ok, message = pcall(RefuelTargetGui.storePicked, button.asDefault)
+            if not ok then
+                Logging.warning("[%s] storing the choice failed: %s", RefuelTarget.MOD_NAME, tostring(message))
+            end
+            return original(self, ...)
+        end or nil
     end
 end
 

@@ -29,8 +29,8 @@ In the AutoDrive settings:
 
 Everything runs from `src/scripts/`:
 
-- `RefuelTarget.lua` wraps `ADTriggerManager.getRefuelTriggers` (drops productions) and `ADTriggerManager.getClosestRefuelDestination` (returns the chosen marker). The second one is called by `ADTaskModule:RefuelIfNeeded` and by AutoDrive's Courseplay hook `onCpFuelEmpty`.
-- `RefuelTargetGui.lua` adds the two rows to the AutoDrive settings pages. AutoDrive's settings screen only knows fixed lists, so the rows are cloned from an existing row and refilled each time the page opens. A native solution inside AutoDrive could store the choice differently.
+- `RefuelTarget.lua` wraps `ADTriggerManager.getRefuelTriggers` (keeps only real refuel stations: gas stations, charging points, own tanks) and `ADTriggerManager.getClosestRefuelDestination` (returns the chosen marker). The second one is called by `ADTaskModule:RefuelIfNeeded`, by the "refuel vehicle" shortcut (`ADInputManager:input_refuelVehicle`) and by AutoDrive's Courseplay hook `onCpFuelEmpty`. The choices are stored by marker name, because marker IDs change when markers are deleted.
+- `RefuelTargetGui.lua` adds the rows to the AutoDrive settings pages. AutoDrive's settings screen only knows fixed lists, so the rows are cloned from an existing row and refilled each time the page opens. A native solution inside AutoDrive could store the choice differently.
 
 Test: `lua5.1 refueltarget_smoke.lua` (stubs the engine and AutoDrive).
 

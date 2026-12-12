@@ -16,7 +16,7 @@ In den AutoDrive-Einstellungen:
 - Globale Einstellungen: "Tankziel (Standard)" für alle Fahrzeuge ohne eigene Wahl.
 - Mit dem Def-AdBlue-Modpack (FS25_DefModPack) kommt je Seite eine Zeile "Tankziel AdBlue" dazu. Ohne den Mod gibt es sie nicht.
 
-Zur Auswahl stehen alle AutoDrive-Ziele an einer Tankstelle, einem Tanklager oder einem Hoftank. Hat das gewählte Ziel keinen Treibstoff, fährt das Fahrzeug die nächste Tankstelle an. Produktionen (Raffinerie, Diesel-Hofproduktion, AdBlue-Produktion) werden nie angefahren. Der Mod Def-AdBlue-Modpack wird nicht vorausgesetzt.
+Zur Auswahl stehen alle AutoDrive-Ziele an einer Tankstelle, Zapfsäule oder Ladesäule sowie an einem Treibstofftank deines Hofes. Hat das gewählte Ziel keinen Treibstoff, fährt das Fahrzeug die nächste passende Station an. Tanks anderer Höfe, Produktionen (Raffinerie, Diesel-Hofproduktion, AdBlue-Produktion), Umladepunkte für Züge und Läden für viele Flüssigkeiten werden nie angefahren. Der Mod Def-AdBlue-Modpack wird nicht vorausgesetzt.
 
 Benötigt AutoDrive. Nur Einzelspieler.]]></de>
         <en><![CDATA[Adds a fuel station choice to AutoDrive. Without this mod AutoDrive always drives to the nearest fuel station.
@@ -26,7 +26,7 @@ In the AutoDrive settings:
 - Global settings: "Refuel destination (default)" for all vehicles without their own choice.
 - With the Def Mod Pack (FS25_DefModPack) each page gets an extra row "Refuel destination AdBlue". Without that mod the row does not exist.
 
-All AutoDrive destinations at a fuel station, fuel tank storage or farm tank are offered. If the chosen destination has no fuel, the vehicle drives to the nearest station. Productions (refinery, farm diesel production, AdBlue production) are never used. The Def Mod Pack is not required.
+All AutoDrive destinations at a gas station, pump or charging point, or at a fuel tank of your own farm, are offered. If the chosen destination has no fuel, the vehicle drives to the nearest suitable station. Tanks of other farms, productions (refinery, farm diesel production, AdBlue production), transfer points for trains and shops for many liquids are never used. The Def Mod Pack is not required.
 
 Requires AutoDrive. Single player only.]]></en>
     </description>

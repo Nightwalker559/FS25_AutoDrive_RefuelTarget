@@ -71,8 +71,9 @@ end
 local function updateLists()
     local vehicle = AD.AutoDrive.getControlledVehicle()
     shown.vehicle = vehicle
+    local farmId = vehicle ~= nil and vehicle:getOwnerFarmId() or g_currentMission:getFarmId()
     for _, kind in ipairs(getKinds()) do
-        local markers = RefuelTarget.getFuelMarkers(kind.group)
+        local markers = RefuelTarget.getFuelMarkers(kind.group, farmId)
         local nearest = { target = RefuelTarget.NEAREST, text = kind.nearest }
 
         local defaultSetting = AD.AutoDrive.settings[kind.default]

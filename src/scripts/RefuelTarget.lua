@@ -125,19 +125,6 @@ function RefuelTarget.getTargetName(vehicle, group)
     return choice
 end
 
--- loading stations of all productions (refinery, farm diesel production, AdBlue production, ...)
-local function getProductionStations()
-    local stations = {}
-    local placeables = g_currentMission.placeableSystem ~= nil and g_currentMission.placeableSystem.placeables or {}
-    for _, placeable in pairs(placeables) do
-        local spec = placeable.spec_productionPoint
-        if spec ~= nil and spec.productionPoint ~= nil and spec.productionPoint.loadingStation ~= nil then
-            stations[spec.productionPoint.loadingStation] = true
-        end
-    end
-    return stations
-end
-
 local function getDefFillType()
     return g_fillTypeManager:getFillTypeIndexByName(RefuelTarget.DEF_NAME)
 end
@@ -184,6 +171,47 @@ local function getRequiredGroup(vehicle, ignoreFillLevel)
     return group
 end
 
+-- Loading stations a vehicle of this farm may refuel at: gas stations and charging points (open to everyone)
+-- and tanks of the farm itself. Productions (refinery, farm diesel), shops, transfer points of trains and
+-- tanks of other farms are left out, so are triggers that belong to no placeable.
+local function getRefuelStations(farmId)
+    local stations = {}
+    local placeables = g_currentMission.placeableSystem ~= nil and g_currentMission.placeableSystem.placeables or {}
+    for _, placeable in pairs(placeables) do
+        if placeable.spec_productionPoint == nil then
+            local gasStation = placeable.spec_buyingStation ~= nil and placeable.spec_buyingStation.buyingStation or nil
+            local chargingStation = placeable.spec_chargingStation ~= nil and placeable.spec_chargingStation.buyingStation or nil
+            local tank = placeable.spec_silo ~= nil and placeable.spec_silo.loadingStation or nil
+            if gasStation ~= nil then
+                stations[gasStation] = true
+            elseif chargingStation ~= nil then
+                stations[chargingStation] = true
+            elseif tank ~= nil and placeable:getOwnerFarmId() == farmId then
+                stations[tank] = true
+            end
+        end
+    end
+    return stations
+end
+
+-- a trigger that gives nothing but fuels (a shop for all liquids is no fuel station)
+local function offersOnlyFuel(trigger, fuelFillTypes)
+    for fillType, offered in pairs(trigger.fillTypes) do
+        if offered and not fuelFillTypes[fillType] then
+            return false
+        end
+    end
+    return true
+end
+
+local function getAllFuelFillTypes()
+    local fillTypes = getFuelFillTypes(RefuelTarget.GROUP_FUEL)
+    for fillType in pairs(getFuelFillTypes(RefuelTarget.GROUP_DEF)) do
+        fillTypes[fillType] = true
+    end
+    return fillTypes
+end
+
 local function isVehicleTrigger(trigger)
     return trigger.triggerNode ~= nil
         and CollisionFlag.getHasMaskFlagSet(trigger.triggerNode, CollisionFlag.FILLABLE)
@@ -199,13 +227,15 @@ local function offersFuel(trigger, fuelFillTypes)
     return false
 end
 
--- sorted names of all AutoDrive markers that lie at a station of this kind of fuel (no productions), independent of the stock
-function RefuelTarget.getFuelMarkers(group)
-    local productions = getProductionStations()
+-- sorted names of all AutoDrive markers that lie at a refuel station of this kind of fuel, independent of the stock
+function RefuelTarget.getFuelMarkers(group, farmId)
+    local stations = getRefuelStations(farmId)
     local fuelFillTypes = getFuelFillTypes(group)
+    local allFuelFillTypes = getAllFuelFillTypes()
     local positions = {}
     for _, trigger in pairs(AD.ADTriggerManager.getLoadTriggers()) do
-        if trigger.fillTypes ~= nil and not productions[trigger.source] and isVehicleTrigger(trigger) and offersFuel(trigger, fuelFillTypes) then
+        if trigger.fillTypes ~= nil and stations[trigger.source] and isVehicleTrigger(trigger)
+                and offersFuel(trigger, fuelFillTypes) and offersOnlyFuel(trigger, allFuelFillTypes) then
             local x, _, z = AD.ADTriggerManager.getTriggerPos(trigger)
             if x ~= 0 or z ~= 0 then
                 table.insert(positions, { x = x, z = z })
@@ -247,16 +277,17 @@ function RefuelTarget.install()
     local getRefuelTriggers = triggerManager.getRefuelTriggers
     local getClosestRefuelDestination = triggerManager.getClosestRefuelDestination
 
-    -- productions are never refuel targets, neither for the choice nor for the nearest-station fallback
+    -- only real refuel stations are targets, for the choice as well as for the nearest-station fallback
     triggerManager.getRefuelTriggers = function(vehicle, ignoreFillLevel)
         local triggers = getRefuelTriggers(vehicle, ignoreFillLevel)
         if #triggers == 0 then
             return triggers
         end
-        local productions = getProductionStations()
+        local stations = getRefuelStations(vehicle:getOwnerFarmId())
+        local allFuelFillTypes = getAllFuelFillTypes()
         local result = {}
         for _, trigger in ipairs(triggers) do
-            if not productions[trigger.source] then
+            if stations[trigger.source] and offersOnlyFuel(trigger, allFuelFillTypes) then
                 table.insert(result, trigger)
             end
         end

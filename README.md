@@ -19,9 +19,8 @@ In the AutoDrive settings:
 
 ### Rules
 
-- The list offers every AutoDrive destination that lies at a fuel station, fuel tank storage or farm tank.
+- The list offers every AutoDrive destination that lies at a gas station, pump or charging point, or at a fuel tank of your own farm. Tanks of other farms, productions (refinery, farm diesel production, AdBlue production), transfer points for trains and shops for many liquids are never offered or used.
 - If the chosen destination has no fuel, the vehicle drives to the nearest fuel station.
-- Productions (refinery, farm diesel production, AdBlue production) are never used, neither for the choice nor for the nearest-station fallback.
 - If a vehicle needs both, fuel is served first and AdBlue on the next trip. Fuels of other mods are picked up from the vehicles' consumers. No other mod is required.
 - Single player only. The choices are stored per savegame in `modSettings/FS25_AutoDrive_RefuelTarget/`. The mod can be removed at any time.
 
@@ -53,9 +52,8 @@ In den AutoDrive-Einstellungen:
 
 ### Regeln
 
-- Zur Auswahl stehen alle AutoDrive-Ziele an einer Tankstelle, einem Tanklager oder einem Hoftank.
+- Zur Auswahl stehen alle AutoDrive-Ziele an einer Tankstelle, Zapfsäule oder Ladesäule sowie an einem Treibstofftank des eigenen Hofes. Tanks anderer Höfe, Produktionen (Raffinerie, Diesel-Hofproduktion, AdBlue-Produktion), Umladepunkte für Züge und Läden für viele Flüssigkeiten werden nie angeboten oder angefahren.
 - Hat das gewählte Ziel keinen Treibstoff, fährt das Fahrzeug die nächste Tankstelle an.
-- Produktionen (Raffinerie, Diesel-Hofproduktion, AdBlue-Produktion) werden nie angefahren, weder bei der Wahl noch beim Fallback.
 - Braucht ein Fahrzeug beides, kommt erst der Kraftstoff, AdBlue bei der nächsten Fahrt. Kraftstoffe anderer Mods werden über die Verbraucher der Fahrzeuge erkannt. Es wird kein anderer Mod vorausgesetzt.
 - Nur Einzelspieler. Die Wahl wird pro Spielstand in `modSettings/FS25_AutoDrive_RefuelTarget/` gespeichert. Der Mod kann jederzeit entfernt werden.
 

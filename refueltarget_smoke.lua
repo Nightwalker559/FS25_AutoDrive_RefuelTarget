@@ -55,6 +55,9 @@ function addModEventListener(listener) table.insert(listeners, listener) end
 local function station(name) return { name = name } end
 local stationA, tank, refinery, farmDiesel, defStation, defProduction, combo =
     station("A"), station("tank"), station("refinery"), station("farmDiesel"), station("defStation"), station("defProduction"), station("combo")
+-- not refuel stations: tank of another farm, shop for all liquids, selling point of a train
+local foreignTank, liquidShop, trainPoint = station("foreignTank"), station("liquidShop"), station("trainPoint")
+local WATER = 9
 
 local function trigger(source, x, stock, ...)
     local offered = {}
@@ -69,6 +72,10 @@ local triggerList = {
     trigger(defStation, 300, 1000, DEF),
     trigger(defProduction, 30, 1000, DEF),
     trigger(combo, 800, 1000, DIESEL, DEF),
+    trigger(foreignTank, -60, 1000, DIESEL),
+    trigger(liquidShop, -90, 1000, DIESEL, WATER),
+    trigger(trainPoint, -120, 1000, DIESEL),
+    trigger(nil, -30, 1000, DIESEL),
 }
 
 -- marker name -> x position; the id is the index
@@ -76,6 +83,7 @@ local markerList = {
     { name = "Tankstelle A", x = 105 }, { name = "Tanklager Hof 1", x = 505 }, { name = "Raffinerie", x = 12 },
     { name = "Hofproduktion Diesel", x = 22 }, { name = "AdBlue Station", x = 305 }, { name = "AdBlue Produktion", x = 32 },
     { name = "Kombi", x = 805 }, { name = "Feld 1", x = 900 },
+    { name = "Fremdtank", x = -58 }, { name = "Fluessigkeitsladen", x = -88 }, { name = "Zugverladung", x = -118 }, { name = "Zugumlader", x = -28 },
 }
 local markers, wayPoints = {}, {}
 for id, entry in ipairs(markerList) do
@@ -83,18 +91,27 @@ for id, entry in ipairs(markerList) do
     wayPoints[id] = { x = entry.x, z = 0 }
 end
 
-local placeables = { { spec_productionPoint = nil } }
+local MY_FARM = 1
+local placeables = { { spec_productionPoint = nil, getOwnerFarmId = function() return MY_FARM end } }
 for _, loadingStation in ipairs({ refinery, farmDiesel, defProduction }) do
-    table.insert(placeables, { spec_productionPoint = { productionPoint = { loadingStation = loadingStation } } })
+    table.insert(placeables, { spec_productionPoint = { productionPoint = { loadingStation = loadingStation } }, getOwnerFarmId = function() return MY_FARM end })
 end
+-- gas stations are open to everyone, tanks only for their owner
+for _, loadingStation in ipairs({ stationA, defStation, combo, liquidShop }) do
+    table.insert(placeables, { spec_buyingStation = { buyingStation = loadingStation }, getOwnerFarmId = function() return 0 end })
+end
+table.insert(placeables, { spec_silo = { loadingStation = tank }, getOwnerFarmId = function() return 1 end })
+table.insert(placeables, { spec_silo = { loadingStation = foreignTank }, getOwnerFarmId = function() return 2 end })
+table.insert(placeables, { spec_sellingStation = { sellingStation = trainPoint }, getOwnerFarmId = function() return 0 end })
 
 -- required: fill types the vehicle needs right now
 local function newVehicle(id, x, required)
-    return { uniqueId = id, x = x, required = required, spec_motorized = { consumersByFillTypeName = { DIESEL = { fillType = DIESEL }, DEF = { fillType = DEF } } } }
+    return { uniqueId = id, x = x, required = required, getOwnerFarmId = function() return MY_FARM end, spec_motorized = { consumersByFillTypeName = { DIESEL = { fillType = DIESEL }, DEF = { fillType = DEF } } } }
 end
 local vehicleA, vehicleB = newVehicle("a", 0, { DIESEL }), newVehicle("b", 0, { DIESEL })
 
 g_currentMission = {
+    getFarmId = function() return MY_FARM end,
     missionInfo = { savegameIndex = 1 },
     placeableSystem = { placeables = placeables },
     vehicleSystem = { vehicles = { vehicleA, vehicleB } },
@@ -205,6 +222,17 @@ vehicleA.x = 400
 check("nearest from the other side", destination(vehicleA), "Tanklager Hof 1")
 vehicleA.x = 0
 
+-- nearer than the real stations but no refuel stations: foreign tank, liquid shop, train transfer
+check("no foreign tank, shop or train point", destination(vehicleA), "Tankstelle A")
+RefuelTarget.setDefaultChoice(FUEL, "Fremdtank")
+check("a foreign tank cannot be chosen", destination(vehicleA), "Tankstelle A")
+RefuelTarget.setDefaultChoice(FUEL, "Zugverladung")
+check("a train point cannot be chosen", destination(vehicleA), "Tankstelle A")
+RefuelTarget.setDefaultChoice(FUEL, nil)
+MY_FARM = 2
+check("tank of the other farm is usable for its owner", destination(vehicleA), "Fremdtank")
+MY_FARM = 1
+
 -- ---------------------------------------------------------------- choice
 RefuelTarget.setVehicleChoice(vehicleA, FUEL, "Tanklager Hof 1")
 check("vehicle choice wins over nearest", destination(vehicleA), "Tanklager Hof 1")
@@ -275,8 +303,8 @@ RefuelTarget.setDefaultChoice(FUEL, nil)
 RefuelTarget.setDefaultChoice(DEFGROUP, nil)
 
 -- ---------------------------------------------------------------- station lists
-check("fuel markers", joined(RefuelTarget.getFuelMarkers(FUEL)), "Kombi|Tanklager Hof 1|Tankstelle A")
-check("AdBlue markers", joined(RefuelTarget.getFuelMarkers(DEFGROUP)), "AdBlue Station|Kombi")
+check("fuel markers", joined(RefuelTarget.getFuelMarkers(FUEL, MY_FARM)), "Kombi|Tanklager Hof 1|Tankstelle A")
+check("AdBlue markers", joined(RefuelTarget.getFuelMarkers(DEFGROUP, MY_FARM)), "AdBlue Station|Kombi")
 
 -- ---------------------------------------------------------------- settings screen
 local function newPages()

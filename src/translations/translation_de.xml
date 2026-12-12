@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<!-- German -->
+<l10n>
+    <texts>
+        <text name="rt_title" text="Tankziel"/>
+        <text name="rt_tooltip" text="Tankstelle, die dieses Fahrzeug zum Tanken anfährt. Hat sie keinen Treibstoff, wird die nächste Tankstelle genommen. Produktionen werden nie angefahren."/>
+        <text name="rt_titleDefault" text="Tankziel (Standard)"/>
+        <text name="rt_tooltipDefault" text="Tankstelle, die alle Fahrzeuge zum Tanken anfahren, solange ein Fahrzeug keine eigene Wahl hat. Hat sie keinen Treibstoff, wird die nächste Tankstelle genommen. Produktionen werden nie angefahren."/>
+        <text name="rt_useDefault" text="Wie Standard"/>
+        <text name="rt_nearest" text="Nächste Tankstelle"/>
+        <text name="rt_missing" text="%s (nicht gefunden)"/>
+    </texts>
+</l10n>

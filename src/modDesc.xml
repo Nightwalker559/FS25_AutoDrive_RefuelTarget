@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<modDesc descVersion="116">
+    <author>Nightwalker559</author>
+    <version>1.0.0.0</version>
+
+    <title>
+        <de>AutoDrive Tankziel</de>
+        <en>AutoDrive Refuel Destination</en>
+    </title>
+
+    <description>
+        <de><![CDATA[Ergänzt AutoDrive um die Wahl der Tankstelle. Ohne diesen Mod fährt AutoDrive immer die nächste Tankstelle an.
+
+In den AutoDrive-Einstellungen:
+- Fahrzeug-Einstellungen: "Tankziel" für das gewählte Fahrzeug (Wie Standard, nächste Tankstelle oder eine bestimmte Tankstelle).
+- Globale Einstellungen: "Tankziel (Standard)" für alle Fahrzeuge ohne eigene Wahl.
+
+Zur Auswahl stehen alle AutoDrive-Ziele an einer Tankstelle, einem Tanklager oder einem Hoftank. Hat das gewählte Ziel keinen Treibstoff, fährt das Fahrzeug die nächste Tankstelle an. Produktionen (Raffinerie, Diesel-Hofproduktion, AdBlue-Produktion) werden nie angefahren. Gilt für AdBlue-Mods automatisch mit, ohne sie vorauszusetzen.
+
+Benötigt AutoDrive. Nur Einzelspieler.]]></de>
+        <en><![CDATA[Adds a fuel station choice to AutoDrive. Without this mod AutoDrive always drives to the nearest fuel station.
+
+In the AutoDrive settings:
+- Vehicle settings: "Refuel destination" for the selected vehicle (same as default, nearest station or a specific station).
+- Global settings: "Refuel destination (default)" for all vehicles without their own choice.
+
+All AutoDrive destinations at a fuel station, fuel tank storage or farm tank are offered. If the chosen destination has no fuel, the vehicle drives to the nearest station. Productions (refinery, farm diesel production, AdBlue production) are never used. AdBlue mods are covered automatically, without being required.
+
+Requires AutoDrive. Single player only.]]></en>
+    </description>
+
+    <iconFilename>icon_RefuelTarget.dds</iconFilename>
+    <multiplayer supported="false"/>
+
+    <dependencies>
+        <dependency>FS25_AutoDrive</dependency>
+    </dependencies>
+
+    <l10n filenamePrefix="translations/translation"/>
+
+    <extraSourceFiles>
+        <sourceFile filename="scripts/RefuelTarget.lua"/>
+        <sourceFile filename="scripts/RefuelTargetGui.lua"/>
+    </extraSourceFiles>
+</modDesc>

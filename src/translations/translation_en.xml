@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<!-- English -->
+<l10n>
+    <texts>
+        <text name="rt_title" text="Refuel destination"/>
+        <text name="rt_tooltip" text="Fuel station this vehicle drives to when it needs fuel. If it has no fuel, the nearest station is used. Productions are never used."/>
+        <text name="rt_titleDefault" text="Refuel destination (default)"/>
+        <text name="rt_tooltipDefault" text="Fuel station all vehicles drive to when it needs fuel, unless a vehicle has its own choice. If it has no fuel, the nearest station is used. Productions are never used."/>
+        <text name="rt_useDefault" text="Same as default"/>
+        <text name="rt_nearest" text="Nearest fuel station"/>
+        <text name="rt_missing" text="%s (not found)"/>
+    </texts>
+</l10n>

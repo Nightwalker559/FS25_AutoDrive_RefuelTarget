@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
-<!-- Not translated yet, English -->
+<!-- Korean -->
 <l10n>
     <texts>
-        <text name="rt_title" text="Refuel destination"/>
-        <text name="rt_tooltip" text="Fuel station this vehicle drives to for diesel, electricity or methane. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDefault" text="Refuel destination (all vehicles)"/>
-        <text name="rt_tooltipDefault" text="Fuel station all vehicles drive to for diesel, electricity or methane, unless a vehicle has its own choice. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDef" text="Refuel destination AdBlue"/>
-        <text name="rt_tooltipDef" text="Station this vehicle drives to for AdBlue. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_titleDefaultDef" text="Refuel destination AdBlue (all vehicles)"/>
-        <text name="rt_tooltipDefaultDef" text="Station all vehicles drive to for AdBlue, unless a vehicle has its own choice. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_useDefault" text="Same as all vehicles"/>
-        <text name="rt_nearest" text="Nearest fuel station"/>
-        <text name="rt_nearestDef" text="Nearest AdBlue station"/>
-        <text name="rt_missing" text="%s (not found)"/>
+        <text name="rt_title" text="주유 목적지"/>
+        <text name="rt_tooltip" text="이 차량이 디젤, 전기 또는 메탄을 채우러 가는 주유소입니다. 연료가 없으면 가장 가까운 주유소를 사용합니다. 생산 시설은 사용하지 않습니다."/>
+        <text name="rt_titleDefault" text="주유 목적지 (모든 차량)"/>
+        <text name="rt_tooltipDefault" text="개별 설정이 없는 모든 차량이 디젤, 전기 또는 메탄을 채우러 가는 주유소입니다. 연료가 없으면 가장 가까운 주유소를 사용합니다. 생산 시설은 사용하지 않습니다."/>
+        <text name="rt_titleDef" text="AdBlue 주입 목적지"/>
+        <text name="rt_tooltipDef" text="이 차량이 AdBlue를 채우러 가는 주유소입니다. 재고가 없으면 가장 가까운 AdBlue 주유소를 사용합니다. 생산 시설은 사용하지 않습니다."/>
+        <text name="rt_titleDefaultDef" text="AdBlue 주입 목적지 (모든 차량)"/>
+        <text name="rt_tooltipDefaultDef" text="개별 설정이 없는 모든 차량이 AdBlue를 채우러 가는 주유소입니다. 재고가 없으면 가장 가까운 AdBlue 주유소를 사용합니다. 생산 시설은 사용하지 않습니다."/>
+        <text name="rt_useDefault" text="모든 차량과 동일"/>
+        <text name="rt_nearest" text="가장 가까운 주유소"/>
+        <text name="rt_nearestDef" text="가장 가까운 AdBlue 주유소"/>
+        <text name="rt_missing" text="%s (찾을 수 없음)"/>
     </texts>
 </l10n>

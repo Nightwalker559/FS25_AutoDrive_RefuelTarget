@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
-<!-- Not translated yet, English -->
+<!-- Czech -->
 <l10n>
     <texts>
-        <text name="rt_title" text="Refuel destination"/>
-        <text name="rt_tooltip" text="Fuel station this vehicle drives to for diesel, electricity or methane. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDefault" text="Refuel destination (all vehicles)"/>
-        <text name="rt_tooltipDefault" text="Fuel station all vehicles drive to for diesel, electricity or methane, unless a vehicle has its own choice. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDef" text="Refuel destination AdBlue"/>
-        <text name="rt_tooltipDef" text="Station this vehicle drives to for AdBlue. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_titleDefaultDef" text="Refuel destination AdBlue (all vehicles)"/>
-        <text name="rt_tooltipDefaultDef" text="Station all vehicles drive to for AdBlue, unless a vehicle has its own choice. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_useDefault" text="Same as all vehicles"/>
-        <text name="rt_nearest" text="Nearest fuel station"/>
-        <text name="rt_nearestDef" text="Nearest AdBlue station"/>
-        <text name="rt_missing" text="%s (not found)"/>
+        <text name="rt_title" text="Cíl tankování"/>
+        <text name="rt_tooltip" text="Čerpací stanice, kam toto vozidlo jezdí pro naftu, elektřinu nebo metan. Pokud nemá palivo, použije se nejbližší stanice. Výrobny se nikdy nepoužívají."/>
+        <text name="rt_titleDefault" text="Cíl tankování (všechna vozidla)"/>
+        <text name="rt_tooltipDefault" text="Čerpací stanice, kam všechna vozidla jezdí pro naftu, elektřinu nebo metan, pokud vozidlo nemá vlastní volbu. Pokud nemá palivo, použije se nejbližší stanice. Výrobny se nikdy nepoužívají."/>
+        <text name="rt_titleDef" text="Cíl tankování AdBlue"/>
+        <text name="rt_tooltipDef" text="Stanice, kam toto vozidlo jezdí pro AdBlue. Pokud ho nemá, použije se nejbližší stanice AdBlue. Výrobny se nikdy nepoužívají."/>
+        <text name="rt_titleDefaultDef" text="Cíl tankování AdBlue (všechna vozidla)"/>
+        <text name="rt_tooltipDefaultDef" text="Stanice, kam všechna vozidla jezdí pro AdBlue, pokud vozidlo nemá vlastní volbu. Pokud ho nemá, použije se nejbližší stanice AdBlue. Výrobny se nikdy nepoužívají."/>
+        <text name="rt_useDefault" text="Jako všechna vozidla"/>
+        <text name="rt_nearest" text="Nejbližší čerpací stanice"/>
+        <text name="rt_nearestDef" text="Nejbližší stanice AdBlue"/>
+        <text name="rt_missing" text="%s (nenalezeno)"/>
     </texts>
 </l10n>

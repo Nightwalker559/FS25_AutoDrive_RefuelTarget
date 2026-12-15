@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
-<!-- Not translated yet, English -->
+<!-- Russian -->
 <l10n>
     <texts>
-        <text name="rt_title" text="Refuel destination"/>
-        <text name="rt_tooltip" text="Fuel station this vehicle drives to for diesel, electricity or methane. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDefault" text="Refuel destination (all vehicles)"/>
-        <text name="rt_tooltipDefault" text="Fuel station all vehicles drive to for diesel, electricity or methane, unless a vehicle has its own choice. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDef" text="Refuel destination AdBlue"/>
-        <text name="rt_tooltipDef" text="Station this vehicle drives to for AdBlue. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_titleDefaultDef" text="Refuel destination AdBlue (all vehicles)"/>
-        <text name="rt_tooltipDefaultDef" text="Station all vehicles drive to for AdBlue, unless a vehicle has its own choice. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_useDefault" text="Same as all vehicles"/>
-        <text name="rt_nearest" text="Nearest fuel station"/>
-        <text name="rt_nearestDef" text="Nearest AdBlue station"/>
-        <text name="rt_missing" text="%s (not found)"/>
+        <text name="rt_title" text="Пункт заправки"/>
+        <text name="rt_tooltip" text="Заправка, на которую эта техника едет за дизелем, электричеством или метаном. Если топлива нет, используется ближайшая заправка. Производства не используются."/>
+        <text name="rt_titleDefault" text="Пункт заправки (вся техника)"/>
+        <text name="rt_tooltipDefault" text="Заправка, на которую вся техника едет за дизелем, электричеством или метаном, если у машины нет своего выбора. Если топлива нет, используется ближайшая заправка. Производства не используются."/>
+        <text name="rt_titleDef" text="Пункт заправки AdBlue"/>
+        <text name="rt_tooltipDef" text="Станция, на которую эта техника едет за AdBlue. Если его там нет, используется ближайшая станция AdBlue. Производства не используются."/>
+        <text name="rt_titleDefaultDef" text="Пункт заправки AdBlue (вся техника)"/>
+        <text name="rt_tooltipDefaultDef" text="Станция, на которую вся техника едет за AdBlue, если у машины нет своего выбора. Если его там нет, используется ближайшая станция AdBlue. Производства не используются."/>
+        <text name="rt_useDefault" text="Как для всей техники"/>
+        <text name="rt_nearest" text="Ближайшая заправка"/>
+        <text name="rt_nearestDef" text="Ближайшая станция AdBlue"/>
+        <text name="rt_missing" text="%s (не найдено)"/>
     </texts>
 </l10n>

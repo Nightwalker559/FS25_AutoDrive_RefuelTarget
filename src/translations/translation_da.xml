@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
-<!-- Not translated yet, English -->
+<!-- Danish -->
 <l10n>
     <texts>
-        <text name="rt_title" text="Refuel destination"/>
-        <text name="rt_tooltip" text="Fuel station this vehicle drives to for diesel, electricity or methane. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDefault" text="Refuel destination (all vehicles)"/>
-        <text name="rt_tooltipDefault" text="Fuel station all vehicles drive to for diesel, electricity or methane, unless a vehicle has its own choice. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDef" text="Refuel destination AdBlue"/>
-        <text name="rt_tooltipDef" text="Station this vehicle drives to for AdBlue. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_titleDefaultDef" text="Refuel destination AdBlue (all vehicles)"/>
-        <text name="rt_tooltipDefaultDef" text="Station all vehicles drive to for AdBlue, unless a vehicle has its own choice. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_useDefault" text="Same as all vehicles"/>
-        <text name="rt_nearest" text="Nearest fuel station"/>
-        <text name="rt_nearestDef" text="Nearest AdBlue station"/>
-        <text name="rt_missing" text="%s (not found)"/>
+        <text name="rt_title" text="Tankdestination"/>
+        <text name="rt_tooltip" text="Tankstation, som dette køretøj kører til efter diesel, strøm eller metan. Er den tom, bruges den nærmeste station. Produktioner bruges aldrig."/>
+        <text name="rt_titleDefault" text="Tankdestination (alle køretøjer)"/>
+        <text name="rt_tooltipDefault" text="Tankstation, som alle køretøjer kører til efter diesel, strøm eller metan, medmindre et køretøj har sit eget valg. Er den tom, bruges den nærmeste station. Produktioner bruges aldrig."/>
+        <text name="rt_titleDef" text="Tankdestination AdBlue"/>
+        <text name="rt_tooltipDef" text="Station, som dette køretøj kører til efter AdBlue. Har den intet, bruges den nærmeste AdBlue-station. Produktioner bruges aldrig."/>
+        <text name="rt_titleDefaultDef" text="Tankdestination AdBlue (alle køretøjer)"/>
+        <text name="rt_tooltipDefaultDef" text="Station, som alle køretøjer kører til efter AdBlue, medmindre et køretøj har sit eget valg. Har den intet, bruges den nærmeste AdBlue-station. Produktioner bruges aldrig."/>
+        <text name="rt_useDefault" text="Som alle køretøjer"/>
+        <text name="rt_nearest" text="Nærmeste tankstation"/>
+        <text name="rt_nearestDef" text="Nærmeste AdBlue-station"/>
+        <text name="rt_missing" text="%s (ikke fundet)"/>
     </texts>
 </l10n>

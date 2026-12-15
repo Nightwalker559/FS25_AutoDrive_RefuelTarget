@@ -212,28 +212,26 @@ function RefuelTargetGui.install()
     local pageClass = AD.ADSettingsPage
     local loadGUISettings = pageClass.loadGUISettings
     pageClass.loadGUISettings = function(self)
-        local ok, message = pcall(function()
-            addRows(self)
-            updateLists()
-            for _, kind in ipairs(getKinds()) do
-                for _, name in ipairs({ kind.vehicle, kind.default }) do
-                    local element = self.settingElements[name]
-                    if element ~= nil then
-                        element:setTexts(AD.AutoDrive.settings[name].texts)
-                    end
-                end
-                local vehicleElement = self.settingElements[kind.vehicle]
-                if vehicleElement ~= nil then
-                    vehicleElement.parent:setVisible(shown.usable[kind.group])
+        -- AutoDrive's own rows first: an error in ours must not leave its page empty
+        loadGUISettings(self)
+        addRows(self)
+        updateLists()
+        for _, kind in ipairs(getKinds()) do
+            for _, name in ipairs({ kind.vehicle, kind.default }) do
+                local element = self.settingElements[name]
+                if element ~= nil then
+                    element:setTexts(AD.AutoDrive.settings[name].texts)
+                    -- shows the entry and resets the pending pick, as for AutoDrive's own rows
+                    self:loadGUISetting(name, AD.AutoDrive.settings[name].current)
                 end
             end
-            colorRows(self.boxLayout)
-            self.boxLayout:invalidateLayout()
-        end)
-        if not ok then
-            Logging.warning("[%s] settings rows failed: %s", RefuelTarget.MOD_NAME, tostring(message))
+            local vehicleElement = self.settingElements[kind.vehicle]
+            if vehicleElement ~= nil then
+                vehicleElement.parent:setVisible(shown.usable[kind.group])
+            end
         end
-        loadGUISettings(self)
+        colorRows(self.boxLayout)
+        self.boxLayout:invalidateLayout()
     end
 
     -- both buttons make AutoDrive reload the pages afterwards, so the pick has to be stored first
@@ -241,10 +239,7 @@ function RefuelTargetGui.install()
     for _, button in ipairs({ { name = "onClickOK", asDefault = false }, { name = "onClickSetDefault", asDefault = true } }) do
         local original = settingsClass[button.name]
         settingsClass[button.name] = original ~= nil and function(self, ...)
-            local ok, message = pcall(RefuelTargetGui.storePicked, button.asDefault)
-            if not ok then
-                Logging.warning("[%s] storing the choice failed: %s", RefuelTarget.MOD_NAME, tostring(message))
-            end
+            RefuelTargetGui.storePicked(button.asDefault)
             return original(self, ...)
         end or nil
     end

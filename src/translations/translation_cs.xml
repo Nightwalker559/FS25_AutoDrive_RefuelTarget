@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
-<!-- Not translated yet, English -->
+<!-- Chinese Simplified -->
 <l10n>
     <texts>
-        <text name="rt_title" text="Refuel destination"/>
-        <text name="rt_tooltip" text="Fuel station this vehicle drives to for diesel, electricity or methane. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDefault" text="Refuel destination (all vehicles)"/>
-        <text name="rt_tooltipDefault" text="Fuel station all vehicles drive to for diesel, electricity or methane, unless a vehicle has its own choice. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDef" text="Refuel destination AdBlue"/>
-        <text name="rt_tooltipDef" text="Station this vehicle drives to for AdBlue. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_titleDefaultDef" text="Refuel destination AdBlue (all vehicles)"/>
-        <text name="rt_tooltipDefaultDef" text="Station all vehicles drive to for AdBlue, unless a vehicle has its own choice. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_useDefault" text="Same as all vehicles"/>
-        <text name="rt_nearest" text="Nearest fuel station"/>
-        <text name="rt_nearestDef" text="Nearest AdBlue station"/>
-        <text name="rt_missing" text="%s (not found)"/>
+        <text name="rt_title" text="加油目的地"/>
+        <text name="rt_tooltip" text="本车辆补充柴油、电力或甲烷时前往的站点。如果该站点没有燃料，则使用最近的站点。绝不使用生产设施。"/>
+        <text name="rt_titleDefault" text="加油目的地（所有车辆）"/>
+        <text name="rt_tooltipDefault" text="没有单独设置的所有车辆补充柴油、电力或甲烷时前往的站点。如果该站点没有燃料，则使用最近的站点。绝不使用生产设施。"/>
+        <text name="rt_titleDef" text="AdBlue 加注目的地"/>
+        <text name="rt_tooltipDef" text="本车辆补充 AdBlue 时前往的站点。如果该站点没有存货，则使用最近的 AdBlue 站点。绝不使用生产设施。"/>
+        <text name="rt_titleDefaultDef" text="AdBlue 加注目的地（所有车辆）"/>
+        <text name="rt_tooltipDefaultDef" text="没有单独设置的所有车辆补充 AdBlue 时前往的站点。如果该站点没有存货，则使用最近的 AdBlue 站点。绝不使用生产设施。"/>
+        <text name="rt_useDefault" text="与所有车辆相同"/>
+        <text name="rt_nearest" text="最近的加油站"/>
+        <text name="rt_nearestDef" text="最近的 AdBlue 站点"/>
+        <text name="rt_missing" text="%s（未找到）"/>
     </texts>
 </l10n>

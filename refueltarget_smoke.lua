@@ -187,7 +187,7 @@ function Element:invalidateLayout() self.invalidated = true end
 
 local function buildPage(names)
     local boxLayout = Element.new(nil)
-    local page = { boxLayout = boxLayout, settingElements = {} }
+    local page = { boxLayout = boxLayout, settingElements = {}, loadGUISetting = FS25_AutoDrive.ADSettingsPage.loadGUISetting }
     for _, name in ipairs(names) do
         local row = Element.new(boxLayout)
         local option = Element.new(row)
@@ -212,7 +212,20 @@ local AutoDrive = {
         mapMarkerDetour = { texts = { "1", "2", "3" } },
     },
 }
-local ADSettingsPage = { loadGUISettings = function(self) self.loaded = (self.loaded or 0) + 1 end }
+-- like AutoDrive: every row of the page shows its setting's current entry, which is also the pending pick
+local ADSettingsPage = {
+    loadGUISettings = function(self)
+        self.loaded = (self.loaded or 0) + 1
+        for name in pairs(self.settingElements) do
+            local setting = AutoDrive.settings[name]
+            if setting ~= nil then self:loadGUISetting(name, setting.current) end
+        end
+    end,
+    loadGUISetting = function(self, name, state)
+        self.settingElements[name].state = state
+        AutoDrive.settings[name].new = state
+    end,
+}
 -- like AutoDrive: apply the picked values, then reload every page (which refills our lists from the stored choice)
 local openPages = {}
 local ADSettings = { onClickOK = function(self)
@@ -377,6 +390,15 @@ check("default AdBlue row", AutoDrive.settings.refuelTargetDefaultDef.current, 3
 check("default page rows appended in order", defaultPage.boxLayout.elements[4].elements[1], defaultPage.settingElements.refuelTargetDefault)
 check("default page AdBlue row last", defaultPage.boxLayout.elements[5].elements[1], defaultPage.settingElements.refuelTargetDefaultDef)
 check("original page load still runs", vehiclePage.loaded, 1)
+check("row state set on first open", vehiclePage.settingElements.refuelTargetVehicle.state, 4)
+check("no pending pick after opening", AutoDrive.settings.refuelTargetVehicle.new, 4)
+
+-- an error in our part comes after AutoDrive has filled its page
+local getFuelMarkers = RefuelTarget.getFuelMarkers
+RefuelTarget.getFuelMarkers = function() error("broken") end
+check("error in our rows is not swallowed", pcall(ADSettingsPage.loadGUISettings, defaultPage), false)
+check("AutoDrive's page is loaded anyway", defaultPage.loaded, 2)
+RefuelTarget.getFuelMarkers = getFuelMarkers
 
 ADSettingsPage.loadGUISettings(vehiclePage)
 check("second open adds no second row", #vehiclePage.boxLayout.elements, 6)

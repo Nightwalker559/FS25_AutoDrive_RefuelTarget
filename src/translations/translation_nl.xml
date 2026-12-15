@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
-<!-- Not translated yet, English -->
+<!-- Dutch -->
 <l10n>
     <texts>
-        <text name="rt_title" text="Refuel destination"/>
-        <text name="rt_tooltip" text="Fuel station this vehicle drives to for diesel, electricity or methane. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDefault" text="Refuel destination (all vehicles)"/>
-        <text name="rt_tooltipDefault" text="Fuel station all vehicles drive to for diesel, electricity or methane, unless a vehicle has its own choice. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDef" text="Refuel destination AdBlue"/>
-        <text name="rt_tooltipDef" text="Station this vehicle drives to for AdBlue. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_titleDefaultDef" text="Refuel destination AdBlue (all vehicles)"/>
-        <text name="rt_tooltipDefaultDef" text="Station all vehicles drive to for AdBlue, unless a vehicle has its own choice. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_useDefault" text="Same as all vehicles"/>
-        <text name="rt_nearest" text="Nearest fuel station"/>
-        <text name="rt_nearestDef" text="Nearest AdBlue station"/>
-        <text name="rt_missing" text="%s (not found)"/>
+        <text name="rt_title" text="Tankbestemming"/>
+        <text name="rt_tooltip" text="Tankstation waar dit voertuig heen rijdt voor diesel, stroom of methaan. Is het leeg, dan wordt het dichtstbijzijnde tankstation gebruikt. Producties worden nooit gebruikt."/>
+        <text name="rt_titleDefault" text="Tankbestemming (alle voertuigen)"/>
+        <text name="rt_tooltipDefault" text="Tankstation waar alle voertuigen heen rijden voor diesel, stroom of methaan, tenzij een voertuig een eigen keuze heeft. Is het leeg, dan wordt het dichtstbijzijnde tankstation gebruikt. Producties worden nooit gebruikt."/>
+        <text name="rt_titleDef" text="Tankbestemming AdBlue"/>
+        <text name="rt_tooltipDef" text="Station waar dit voertuig heen rijdt voor AdBlue. Heeft het niets, dan wordt het dichtstbijzijnde AdBlue-station gebruikt. Producties worden nooit gebruikt."/>
+        <text name="rt_titleDefaultDef" text="Tankbestemming AdBlue (alle voertuigen)"/>
+        <text name="rt_tooltipDefaultDef" text="Station waar alle voertuigen heen rijden voor AdBlue, tenzij een voertuig een eigen keuze heeft. Heeft het niets, dan wordt het dichtstbijzijnde AdBlue-station gebruikt. Producties worden nooit gebruikt."/>
+        <text name="rt_useDefault" text="Zoals alle voertuigen"/>
+        <text name="rt_nearest" text="Dichtstbijzijnde tankstation"/>
+        <text name="rt_nearestDef" text="Dichtstbijzijnde AdBlue-station"/>
+        <text name="rt_missing" text="%s (niet gevonden)"/>
     </texts>
 </l10n>

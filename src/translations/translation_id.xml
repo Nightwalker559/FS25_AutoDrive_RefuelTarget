@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
-<!-- Not translated yet, English -->
+<!-- Indonesian -->
 <l10n>
     <texts>
-        <text name="rt_title" text="Refuel destination"/>
-        <text name="rt_tooltip" text="Fuel station this vehicle drives to for diesel, electricity or methane. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDefault" text="Refuel destination (all vehicles)"/>
-        <text name="rt_tooltipDefault" text="Fuel station all vehicles drive to for diesel, electricity or methane, unless a vehicle has its own choice. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDef" text="Refuel destination AdBlue"/>
-        <text name="rt_tooltipDef" text="Station this vehicle drives to for AdBlue. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_titleDefaultDef" text="Refuel destination AdBlue (all vehicles)"/>
-        <text name="rt_tooltipDefaultDef" text="Station all vehicles drive to for AdBlue, unless a vehicle has its own choice. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_useDefault" text="Same as all vehicles"/>
-        <text name="rt_nearest" text="Nearest fuel station"/>
-        <text name="rt_nearestDef" text="Nearest AdBlue station"/>
-        <text name="rt_missing" text="%s (not found)"/>
+        <text name="rt_title" text="Tujuan isi bahan bakar"/>
+        <text name="rt_tooltip" text="Stasiun yang dituju kendaraan ini untuk solar, listrik, atau metana. Jika kosong, stasiun terdekat dipakai. Fasilitas produksi tidak pernah dipakai."/>
+        <text name="rt_titleDefault" text="Tujuan isi bahan bakar (semua kendaraan)"/>
+        <text name="rt_tooltipDefault" text="Stasiun yang dituju semua kendaraan untuk solar, listrik, atau metana, kecuali kendaraan punya pilihan sendiri. Jika kosong, stasiun terdekat dipakai. Fasilitas produksi tidak pernah dipakai."/>
+        <text name="rt_titleDef" text="Tujuan isi AdBlue"/>
+        <text name="rt_tooltipDef" text="Stasiun yang dituju kendaraan ini untuk AdBlue. Jika tidak tersedia, stasiun AdBlue terdekat dipakai. Fasilitas produksi tidak pernah dipakai."/>
+        <text name="rt_titleDefaultDef" text="Tujuan isi AdBlue (semua kendaraan)"/>
+        <text name="rt_tooltipDefaultDef" text="Stasiun yang dituju semua kendaraan untuk AdBlue, kecuali kendaraan punya pilihan sendiri. Jika tidak tersedia, stasiun AdBlue terdekat dipakai. Fasilitas produksi tidak pernah dipakai."/>
+        <text name="rt_useDefault" text="Sama seperti semua kendaraan"/>
+        <text name="rt_nearest" text="Stasiun bahan bakar terdekat"/>
+        <text name="rt_nearestDef" text="Stasiun AdBlue terdekat"/>
+        <text name="rt_missing" text="%s (tidak ditemukan)"/>
     </texts>
 </l10n>

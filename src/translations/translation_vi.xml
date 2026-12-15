@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
-<!-- Not translated yet, English -->
+<!-- Vietnamese -->
 <l10n>
     <texts>
-        <text name="rt_title" text="Refuel destination"/>
-        <text name="rt_tooltip" text="Fuel station this vehicle drives to for diesel, electricity or methane. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDefault" text="Refuel destination (all vehicles)"/>
-        <text name="rt_tooltipDefault" text="Fuel station all vehicles drive to for diesel, electricity or methane, unless a vehicle has its own choice. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDef" text="Refuel destination AdBlue"/>
-        <text name="rt_tooltipDef" text="Station this vehicle drives to for AdBlue. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_titleDefaultDef" text="Refuel destination AdBlue (all vehicles)"/>
-        <text name="rt_tooltipDefaultDef" text="Station all vehicles drive to for AdBlue, unless a vehicle has its own choice. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_useDefault" text="Same as all vehicles"/>
-        <text name="rt_nearest" text="Nearest fuel station"/>
-        <text name="rt_nearestDef" text="Nearest AdBlue station"/>
-        <text name="rt_missing" text="%s (not found)"/>
+        <text name="rt_title" text="Điểm tiếp nhiên liệu"/>
+        <text name="rt_tooltip" text="Trạm mà xe này đến để lấy dầu diesel, điện hoặc khí mê-tan. Nếu trạm hết nhiên liệu, trạm gần nhất sẽ được dùng. Không bao giờ dùng cơ sở sản xuất."/>
+        <text name="rt_titleDefault" text="Điểm tiếp nhiên liệu (mọi xe)"/>
+        <text name="rt_tooltipDefault" text="Trạm mà mọi xe đến để lấy dầu diesel, điện hoặc khí mê-tan, trừ khi xe có lựa chọn riêng. Nếu trạm hết nhiên liệu, trạm gần nhất sẽ được dùng. Không bao giờ dùng cơ sở sản xuất."/>
+        <text name="rt_titleDef" text="Điểm tiếp AdBlue"/>
+        <text name="rt_tooltipDef" text="Trạm mà xe này đến để lấy AdBlue. Nếu trạm không có, trạm AdBlue gần nhất sẽ được dùng. Không bao giờ dùng cơ sở sản xuất."/>
+        <text name="rt_titleDefaultDef" text="Điểm tiếp AdBlue (mọi xe)"/>
+        <text name="rt_tooltipDefaultDef" text="Trạm mà mọi xe đến để lấy AdBlue, trừ khi xe có lựa chọn riêng. Nếu trạm không có, trạm AdBlue gần nhất sẽ được dùng. Không bao giờ dùng cơ sở sản xuất."/>
+        <text name="rt_useDefault" text="Giống mọi xe"/>
+        <text name="rt_nearest" text="Trạm nhiên liệu gần nhất"/>
+        <text name="rt_nearestDef" text="Trạm AdBlue gần nhất"/>
+        <text name="rt_missing" text="%s (không tìm thấy)"/>
     </texts>
 </l10n>

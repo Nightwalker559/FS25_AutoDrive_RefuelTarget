@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
-<!-- Not translated yet, English -->
+<!-- Japanese -->
 <l10n>
     <texts>
-        <text name="rt_title" text="Refuel destination"/>
-        <text name="rt_tooltip" text="Fuel station this vehicle drives to for diesel, electricity or methane. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDefault" text="Refuel destination (all vehicles)"/>
-        <text name="rt_tooltipDefault" text="Fuel station all vehicles drive to for diesel, electricity or methane, unless a vehicle has its own choice. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDef" text="Refuel destination AdBlue"/>
-        <text name="rt_tooltipDef" text="Station this vehicle drives to for AdBlue. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_titleDefaultDef" text="Refuel destination AdBlue (all vehicles)"/>
-        <text name="rt_tooltipDefaultDef" text="Station all vehicles drive to for AdBlue, unless a vehicle has its own choice. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_useDefault" text="Same as all vehicles"/>
-        <text name="rt_nearest" text="Nearest fuel station"/>
-        <text name="rt_nearestDef" text="Nearest AdBlue station"/>
-        <text name="rt_missing" text="%s (not found)"/>
+        <text name="rt_title" text="給油先"/>
+        <text name="rt_tooltip" text="この車両がディーゼル、電気、メタンの補給に向かうスタンドです。燃料がない場合は最寄りのスタンドを使います。生産施設は使いません。"/>
+        <text name="rt_titleDefault" text="給油先（全車両）"/>
+        <text name="rt_tooltipDefault" text="個別の指定がない全車両がディーゼル、電気、メタンの補給に向かうスタンドです。燃料がない場合は最寄りのスタンドを使います。生産施設は使いません。"/>
+        <text name="rt_titleDef" text="AdBlue補給先"/>
+        <text name="rt_tooltipDef" text="この車両がAdBlueの補給に向かうスタンドです。在庫がない場合は最寄りのAdBlueスタンドを使います。生産施設は使いません。"/>
+        <text name="rt_titleDefaultDef" text="AdBlue補給先（全車両）"/>
+        <text name="rt_tooltipDefaultDef" text="個別の指定がない全車両がAdBlueの補給に向かうスタンドです。在庫がない場合は最寄りのAdBlueスタンドを使います。生産施設は使いません。"/>
+        <text name="rt_useDefault" text="全車両と同じ"/>
+        <text name="rt_nearest" text="最寄りの給油所"/>
+        <text name="rt_nearestDef" text="最寄りのAdBlueスタンド"/>
+        <text name="rt_missing" text="%s（見つかりません）"/>
     </texts>
 </l10n>

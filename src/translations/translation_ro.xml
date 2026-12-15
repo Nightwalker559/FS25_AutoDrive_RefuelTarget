@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
-<!-- Not translated yet, English -->
+<!-- Romanian -->
 <l10n>
     <texts>
-        <text name="rt_title" text="Refuel destination"/>
-        <text name="rt_tooltip" text="Fuel station this vehicle drives to for diesel, electricity or methane. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDefault" text="Refuel destination (all vehicles)"/>
-        <text name="rt_tooltipDefault" text="Fuel station all vehicles drive to for diesel, electricity or methane, unless a vehicle has its own choice. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDef" text="Refuel destination AdBlue"/>
-        <text name="rt_tooltipDef" text="Station this vehicle drives to for AdBlue. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_titleDefaultDef" text="Refuel destination AdBlue (all vehicles)"/>
-        <text name="rt_tooltipDefaultDef" text="Station all vehicles drive to for AdBlue, unless a vehicle has its own choice. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_useDefault" text="Same as all vehicles"/>
-        <text name="rt_nearest" text="Nearest fuel station"/>
-        <text name="rt_nearestDef" text="Nearest AdBlue station"/>
-        <text name="rt_missing" text="%s (not found)"/>
+        <text name="rt_title" text="Destinație alimentare"/>
+        <text name="rt_tooltip" text="Stația la care merge acest vehicul pentru motorină, electricitate sau metan. Dacă nu are combustibil, se folosește cea mai apropiată. Producțiile nu sunt folosite niciodată."/>
+        <text name="rt_titleDefault" text="Destinație alimentare (toate vehiculele)"/>
+        <text name="rt_tooltipDefault" text="Stația la care merg toate vehiculele pentru motorină, electricitate sau metan, dacă vehiculul nu are propria alegere. Dacă nu are combustibil, se folosește cea mai apropiată. Producțiile nu sunt folosite niciodată."/>
+        <text name="rt_titleDef" text="Destinație AdBlue"/>
+        <text name="rt_tooltipDef" text="Stația la care merge acest vehicul pentru AdBlue. Dacă nu are, se folosește cea mai apropiată stație AdBlue. Producțiile nu sunt folosite niciodată."/>
+        <text name="rt_titleDefaultDef" text="Destinație AdBlue (toate vehiculele)"/>
+        <text name="rt_tooltipDefaultDef" text="Stația la care merg toate vehiculele pentru AdBlue, dacă vehiculul nu are propria alegere. Dacă nu are, se folosește cea mai apropiată stație AdBlue. Producțiile nu sunt folosite niciodată."/>
+        <text name="rt_useDefault" text="Ca toate vehiculele"/>
+        <text name="rt_nearest" text="Cea mai apropiată benzinărie"/>
+        <text name="rt_nearestDef" text="Cea mai apropiată stație AdBlue"/>
+        <text name="rt_missing" text="%s (negăsit)"/>
     </texts>
 </l10n>

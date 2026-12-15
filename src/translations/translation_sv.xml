@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
-<!-- Not translated yet, English -->
+<!-- Swedish -->
 <l10n>
     <texts>
-        <text name="rt_title" text="Refuel destination"/>
-        <text name="rt_tooltip" text="Fuel station this vehicle drives to for diesel, electricity or methane. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDefault" text="Refuel destination (all vehicles)"/>
-        <text name="rt_tooltipDefault" text="Fuel station all vehicles drive to for diesel, electricity or methane, unless a vehicle has its own choice. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDef" text="Refuel destination AdBlue"/>
-        <text name="rt_tooltipDef" text="Station this vehicle drives to for AdBlue. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_titleDefaultDef" text="Refuel destination AdBlue (all vehicles)"/>
-        <text name="rt_tooltipDefaultDef" text="Station all vehicles drive to for AdBlue, unless a vehicle has its own choice. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_useDefault" text="Same as all vehicles"/>
-        <text name="rt_nearest" text="Nearest fuel station"/>
-        <text name="rt_nearestDef" text="Nearest AdBlue station"/>
-        <text name="rt_missing" text="%s (not found)"/>
+        <text name="rt_title" text="Tankmål"/>
+        <text name="rt_tooltip" text="Station som det här fordonet kör till för diesel, el eller metan. Är den tom används närmaste station. Produktioner används aldrig."/>
+        <text name="rt_titleDefault" text="Tankmål (alla fordon)"/>
+        <text name="rt_tooltipDefault" text="Station som alla fordon kör till för diesel, el eller metan, om inte ett fordon har ett eget val. Är den tom används närmaste station. Produktioner används aldrig."/>
+        <text name="rt_titleDef" text="Tankmål AdBlue"/>
+        <text name="rt_tooltipDef" text="Station som det här fordonet kör till för AdBlue. Saknas det används närmaste AdBlue-station. Produktioner används aldrig."/>
+        <text name="rt_titleDefaultDef" text="Tankmål AdBlue (alla fordon)"/>
+        <text name="rt_tooltipDefaultDef" text="Station som alla fordon kör till för AdBlue, om inte ett fordon har ett eget val. Saknas det används närmaste AdBlue-station. Produktioner används aldrig."/>
+        <text name="rt_useDefault" text="Som alla fordon"/>
+        <text name="rt_nearest" text="Närmaste tankstation"/>
+        <text name="rt_nearestDef" text="Närmaste AdBlue-station"/>
+        <text name="rt_missing" text="%s (hittades inte)"/>
     </texts>
 </l10n>

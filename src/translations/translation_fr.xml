@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
-<!-- Not translated yet, English -->
+<!-- French -->
 <l10n>
     <texts>
-        <text name="rt_title" text="Refuel destination"/>
-        <text name="rt_tooltip" text="Fuel station this vehicle drives to for diesel, electricity or methane. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDefault" text="Refuel destination (all vehicles)"/>
-        <text name="rt_tooltipDefault" text="Fuel station all vehicles drive to for diesel, electricity or methane, unless a vehicle has its own choice. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDef" text="Refuel destination AdBlue"/>
-        <text name="rt_tooltipDef" text="Station this vehicle drives to for AdBlue. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_titleDefaultDef" text="Refuel destination AdBlue (all vehicles)"/>
-        <text name="rt_tooltipDefaultDef" text="Station all vehicles drive to for AdBlue, unless a vehicle has its own choice. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_useDefault" text="Same as all vehicles"/>
-        <text name="rt_nearest" text="Nearest fuel station"/>
-        <text name="rt_nearestDef" text="Nearest AdBlue station"/>
-        <text name="rt_missing" text="%s (not found)"/>
+        <text name="rt_title" text="Destination de ravitaillement"/>
+        <text name="rt_tooltip" text="Station où ce véhicule se rend pour le diesel, l'électricité ou le méthane. Si elle est vide, la station la plus proche est utilisée. Les productions ne sont jamais utilisées."/>
+        <text name="rt_titleDefault" text="Destination de ravitaillement (tous les véhicules)"/>
+        <text name="rt_tooltipDefault" text="Station où tous les véhicules se rendent pour le diesel, l'électricité ou le méthane, sauf si un véhicule a son propre choix. Si elle est vide, la station la plus proche est utilisée. Les productions ne sont jamais utilisées."/>
+        <text name="rt_titleDef" text="Destination AdBlue"/>
+        <text name="rt_tooltipDef" text="Station où ce véhicule se rend pour l'AdBlue. Si elle n'en a pas, la station AdBlue la plus proche est utilisée. Les productions ne sont jamais utilisées."/>
+        <text name="rt_titleDefaultDef" text="Destination AdBlue (tous les véhicules)"/>
+        <text name="rt_tooltipDefaultDef" text="Station où tous les véhicules se rendent pour l'AdBlue, sauf si un véhicule a son propre choix. Si elle n'en a pas, la station AdBlue la plus proche est utilisée. Les productions ne sont jamais utilisées."/>
+        <text name="rt_useDefault" text="Comme tous les véhicules"/>
+        <text name="rt_nearest" text="Station de carburant la plus proche"/>
+        <text name="rt_nearestDef" text="Station AdBlue la plus proche"/>
+        <text name="rt_missing" text="%s (introuvable)"/>
     </texts>
 </l10n>

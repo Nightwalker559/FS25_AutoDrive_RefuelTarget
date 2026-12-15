@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
-<!-- Not translated yet, English -->
+<!-- Brazilian Portuguese -->
 <l10n>
     <texts>
-        <text name="rt_title" text="Refuel destination"/>
-        <text name="rt_tooltip" text="Fuel station this vehicle drives to for diesel, electricity or methane. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDefault" text="Refuel destination (all vehicles)"/>
-        <text name="rt_tooltipDefault" text="Fuel station all vehicles drive to for diesel, electricity or methane, unless a vehicle has its own choice. If it has no fuel, the nearest station is used. Productions are never used."/>
-        <text name="rt_titleDef" text="Refuel destination AdBlue"/>
-        <text name="rt_tooltipDef" text="Station this vehicle drives to for AdBlue. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_titleDefaultDef" text="Refuel destination AdBlue (all vehicles)"/>
-        <text name="rt_tooltipDefaultDef" text="Station all vehicles drive to for AdBlue, unless a vehicle has its own choice. If it has none, the nearest AdBlue station is used. Productions are never used."/>
-        <text name="rt_useDefault" text="Same as all vehicles"/>
-        <text name="rt_nearest" text="Nearest fuel station"/>
-        <text name="rt_nearestDef" text="Nearest AdBlue station"/>
-        <text name="rt_missing" text="%s (not found)"/>
+        <text name="rt_title" text="Destino de abastecimento"/>
+        <text name="rt_tooltip" text="Posto aonde este veículo vai para pegar diesel, eletricidade ou metano. Se estiver sem combustível, o posto mais próximo é usado. Produções nunca são usadas."/>
+        <text name="rt_titleDefault" text="Destino de abastecimento (todos os veículos)"/>
+        <text name="rt_tooltipDefault" text="Posto aonde todos os veículos vão para pegar diesel, eletricidade ou metano, a menos que um veículo tenha escolha própria. Se estiver sem combustível, o posto mais próximo é usado. Produções nunca são usadas."/>
+        <text name="rt_titleDef" text="Destino de abastecimento de Arla 32"/>
+        <text name="rt_tooltipDef" text="Posto aonde este veículo vai para pegar Arla 32. Se não tiver, o posto de Arla 32 mais próximo é usado. Produções nunca são usadas."/>
+        <text name="rt_titleDefaultDef" text="Destino de abastecimento de Arla 32 (todos os veículos)"/>
+        <text name="rt_tooltipDefaultDef" text="Posto aonde todos os veículos vão para pegar Arla 32, a menos que um veículo tenha escolha própria. Se não tiver, o posto de Arla 32 mais próximo é usado. Produções nunca são usadas."/>
+        <text name="rt_useDefault" text="Igual a todos os veículos"/>
+        <text name="rt_nearest" text="Posto de combustível mais próximo"/>
+        <text name="rt_nearestDef" text="Posto de Arla 32 mais próximo"/>
+        <text name="rt_missing" text="%s (não encontrado)"/>
     </texts>
 </l10n>
